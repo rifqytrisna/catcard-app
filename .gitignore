@@ -1,3 +1,7 @@
 product-idea.md
 image.png
 docs/superpowers/
+node_modules/
+dist/
+tsconfig.tsbuildinfo
+.superpowers/

@@ -33,7 +33,7 @@ export interface GameState {
 }
 
 export type GameAction =
-  | { type: 'CONFIRM_SQUAD'; squad: CatCard[]; deck: DeckCard[] }
+  | { type: 'CONFIRM_SQUAD'; squad: CatCard[]; deck: DeckCard[]; startingCoins?: number }
   | { type: 'PLAY_CARD'; side: Side; card: DeckCard; targetCardId?: string; targetRow?: Row }
   | { type: 'PASS'; side: Side }
   | { type: 'ACKNOWLEDGE_ROUND' }
@@ -105,6 +105,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         enemyHand: [...stage.deck],
         roundStarter,
         activeSide: roundStarter,
+        coins: action.startingCoins ?? 0,
         phase: roundStarter === 'player' ? 'ROUND_PLAYER_TURN' : 'ROUND_ENEMY_TURN',
       };
     }

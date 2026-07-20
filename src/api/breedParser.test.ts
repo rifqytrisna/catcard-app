@@ -1,0 +1,47 @@
+import { describe, it, expect } from 'vitest';
+import { parseBreedToCard, type RawBreed } from './breedParser';
+
+const raw: RawBreed = {
+  id: 'beng',
+  name: 'Bengal',
+  energy_level: 5,
+  intelligence: 4,
+  grooming: 5,
+  indoor: 0,
+  reference_image_id: 'abc123',
+};
+
+describe('parseBreedToCard', () => {
+  it('sums energy_level and intelligence into basePower', () => {
+    expect(parseBreedToCard(raw).basePower).toBe(9);
+  });
+
+  it('maps grooming to speed', () => {
+    expect(parseBreedToCard(raw).speed).toBe(5);
+  });
+
+  it('maps indoor=0 to the outdoor row and indoor=1 to the indoor row', () => {
+    expect(parseBreedToCard(raw).row).toBe('outdoor');
+    expect(parseBreedToCard({ ...raw, indoor: 1 }).row).toBe('indoor');
+  });
+
+  it('derives rarity from the computed basePower', () => {
+    expect(parseBreedToCard(raw).rarity).toBe('legendary');
+  });
+
+  it('builds the image URL from reference_image_id', () => {
+    expect(parseBreedToCard(raw).imageUrl).toBe('https://cdn2.thecatapi.com/images/abc123.jpg');
+  });
+
+  it('falls back to an empty image URL when reference_image_id is missing', () => {
+    const withoutImage = { ...raw };
+    delete (withoutImage as { reference_image_id?: string }).reference_image_id;
+    expect(parseBreedToCard(withoutImage as RawBreed).imageUrl).toBe('');
+  });
+
+  it('prefixes the card id with cat- and preserves breedId', () => {
+    const card = parseBreedToCard(raw);
+    expect(card.id).toBe('cat-beng');
+    expect(card.breedId).toBe('beng');
+  });
+});

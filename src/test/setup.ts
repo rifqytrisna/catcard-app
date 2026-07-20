@@ -29,5 +29,5 @@ if (typeof localStorage === 'undefined' || !localStorage.setItem) {
     },
   };
 
-  global.localStorage = memoryStorage;
+  globalThis.localStorage = memoryStorage;
 }

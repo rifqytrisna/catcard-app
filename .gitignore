@@ -5,3 +5,6 @@ node_modules/
 dist/
 tsconfig.tsbuildinfo
 .superpowers/
+.env
+.env.*
+!.env.example

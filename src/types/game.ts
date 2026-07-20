@@ -1,0 +1,38 @@
+export type Row = 'indoor' | 'outdoor';
+export type Rarity = 'common' | 'uncommon' | 'epic' | 'legendary';
+
+export interface CatCard {
+  id: string;
+  breedId: string;
+  name: string;
+  imageUrl: string;
+  basePower: number;
+  speed: number;
+  row: Row;
+  rarity: Rarity;
+}
+
+export type SpecialCardType = 'attack' | 'defend' | 'heal' | 'debuff';
+
+export interface SpecialCard {
+  id: string;
+  name: string;
+  type: SpecialCardType;
+  value: number;
+  description: string;
+}
+
+export type DeckCard = CatCard | SpecialCard;
+
+export function isCatCard(card: DeckCard): card is CatCard {
+  return 'row' in card;
+}
+
+export type GamePhase =
+  | 'SQUAD_SELECT'
+  | 'ROUND_PLAYER_TURN'
+  | 'ROUND_ENEMY_TURN'
+  | 'ROUND_RESOLUTION'
+  | 'STAGE_RESULT'
+  | 'RUN_COMPLETE'
+  | 'GAME_OVER';

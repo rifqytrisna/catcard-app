@@ -1,0 +1,26 @@
+import type { DeckCard } from '../../types/game';
+import { isCatCard } from '../../types/game';
+
+interface CardViewProps {
+  card: DeckCard;
+  onClick?: () => void;
+  disabled?: boolean;
+  powerOverride?: number;
+}
+
+export function CardView({ card, onClick, disabled = false, powerOverride }: CardViewProps) {
+  const power = isCatCard(card) ? (powerOverride ?? card.basePower) : card.value;
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="flex w-24 flex-col items-center rounded-lg border border-slate-600 bg-slate-800 p-2 text-center transition hover:-translate-y-1 hover:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+    >
+      <span className="text-sm font-semibold text-white">{card.name}</span>
+      {isCatCard(card) && <span className="text-xs text-amber-300">{card.rarity}</span>}
+      <span className="mt-1 text-lg font-bold text-emerald-300">{power}</span>
+    </button>
+  );
+}

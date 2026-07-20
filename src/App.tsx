@@ -30,7 +30,10 @@ export default function App() {
 }
 
 function GameApp({ catPool }: { catPool: CatCard[] }) {
-  const { save, addCoins, addPulledCardToOwned } = usePlayerSave(catPool, SPECIAL_CARDS);
+  const { save, addCoins, addPulledCardToOwned, setSquad, setDeck } = usePlayerSave(
+    catPool,
+    SPECIAL_CARDS
+  );
   const { state, dispatch } = useGameEngine();
 
   if (state.phase === 'SQUAD_SELECT') {
@@ -39,7 +42,11 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
         <SquadSelect
           availableCards={save.ownedCards}
           availableSpecials={save.ownedSpecialCards}
-          onConfirm={(squad, deck) => dispatch({ type: 'CONFIRM_SQUAD', squad, deck })}
+          onConfirm={(squad, deck) => {
+            setSquad(squad.map((c) => c.id));
+            setDeck(deck.map((c) => c.id));
+            dispatch({ type: 'CONFIRM_SQUAD', squad, deck, startingCoins: save.coins });
+          }}
         />
         <div className="p-4">
           <GachaScreen

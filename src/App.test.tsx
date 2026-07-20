@@ -37,4 +37,35 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Confirm Squad' }));
     expect(screen.getByText('Kutu Nakal')).toBeInTheDocument();
   });
+
+  it('persists the confirmed squad and deck selection to LocalStorage', async () => {
+    renderApp();
+    await waitFor(() => expect(screen.getByText(/Choose your squad/)).toBeInTheDocument());
+
+    // Deliberately pick cards 4-6 in pool order (Sphynx, Bengal, Ragdoll),
+    // NOT the first 3 (Persian, Siamese, Maine Coon) which is also the
+    // starter squad createFreshSave would pick by default. This ensures the
+    // assertion below can only pass if the player's actual selection was
+    // persisted, not the untouched starter squad.
+    const cardButtons = screen.getAllByRole('button', { name: /./ }).slice(3, 6);
+    await userEvent.click(cardButtons[0]);
+    await userEvent.click(cardButtons[1]);
+    await userEvent.click(cardButtons[2]);
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm Squad' }));
+
+    const raw = localStorage.getItem('catcard-save-v1');
+    expect(raw).not.toBeNull();
+    const saved = JSON.parse(raw!) as { squad: string[]; deckCardIds: string[] };
+
+    const expectedSquadIds = ['cat-sphy', 'cat-beng', 'cat-ragd'];
+    expect(saved.squad).toHaveLength(3);
+    expect(new Set(saved.squad)).toEqual(new Set(expectedSquadIds));
+    // Not the default starter squad (first 3 in pool order).
+    expect(saved.squad).not.toEqual(['cat-pers', 'cat-siam', 'cat-mcoo']);
+
+    expect(saved.deckCardIds).toHaveLength(15);
+    for (const id of expectedSquadIds) {
+      expect(saved.deckCardIds).toContain(id);
+    }
+  });
 });

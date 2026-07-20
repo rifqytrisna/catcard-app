@@ -18,6 +18,21 @@ describe('CONFIRM_SQUAD', () => {
     expect(state.playerHand).toHaveLength(10);
     expect(state.enemyHand.length).toBeGreaterThan(0);
   });
+
+  it('seeds coins from startingCoins when provided', () => {
+    const state = gameReducer(initialGameState, {
+      type: 'CONFIRM_SQUAD',
+      squad,
+      deck,
+      startingCoins: 340,
+    });
+    expect(state.coins).toBe(340);
+  });
+
+  it('defaults coins to 0 when startingCoins is omitted', () => {
+    const state = confirmedState();
+    expect(state.coins).toBe(0);
+  });
 });
 
 describe('PLAY_CARD with a cat card', () => {

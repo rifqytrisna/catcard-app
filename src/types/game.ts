@@ -36,3 +36,17 @@ export type GamePhase =
   | 'STAGE_RESULT'
   | 'RUN_COMPLETE'
   | 'GAME_OVER';
+
+export type EnemyMechanicId = 'lowest-power-drain' | 'stacking-drain' | 'row-wipe-ultimate';
+
+export interface EnemyMechanic {
+  id: EnemyMechanicId;
+  description: string;
+}
+
+export interface EnemyStage {
+  id: string;
+  name: string;
+  deck: DeckCard[];
+  mechanic: EnemyMechanic;
+}

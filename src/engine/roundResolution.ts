@@ -15,7 +15,7 @@ export function resolveRound(playerBoard: SideBoard, enemyBoard: SideBoard): Rou
 export function resolveStage(
   roundsWonPlayer: number,
   roundsWonEnemy: number,
-  roundsPlayed: number,
+  roundsPlayed: number
 ): 'player' | 'enemy' | 'ongoing' {
   if (roundsWonPlayer >= 2) return 'player';
   if (roundsWonEnemy >= 2) return 'enemy';

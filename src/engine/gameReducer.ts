@@ -2,7 +2,12 @@ import type { CatCard, DeckCard, GamePhase, Row } from '../types/game';
 import { isCatCard } from '../types/game';
 import type { PlacedCard, SideBoard } from './power';
 import { resolveRound, resolveStage } from './roundResolution';
-import { determineFirstRoundOrder, determineNextRoundOrder, type Side, type RoundOutcome } from './turnOrder';
+import {
+  determineFirstRoundOrder,
+  determineNextRoundOrder,
+  type Side,
+  type RoundOutcome,
+} from './turnOrder';
 import { shuffle, drawCards } from './deck';
 import { INITIAL_HAND_SIZE, ROUND_REPLENISH_SIZE, STAGE_COUNT, STAGE_REWARDS } from './constants';
 import { ENEMY_STAGES } from '../data/enemies';
@@ -59,7 +64,11 @@ function averageSpeed(cards: CatCard[]): number {
   return cards.reduce((sum, c) => sum + c.speed, 0) / cards.length;
 }
 
-function applyToTarget(board: SideBoard, targetCardId: string, mutate: (p: PlacedCard) => PlacedCard): SideBoard {
+function applyToTarget(
+  board: SideBoard,
+  targetCardId: string,
+  mutate: (p: PlacedCard) => PlacedCard
+): SideBoard {
   return {
     indoor: board.indoor.map((p) => (p.card.id === targetCardId ? mutate(p) : p)),
     outdoor: board.outdoor.map((p) => (p.card.id === targetCardId ? mutate(p) : p)),
@@ -84,7 +93,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const shuffled = shuffle(action.deck);
       const { drawn, remaining } = drawCards(shuffled, INITIAL_HAND_SIZE);
       const stage = ENEMY_STAGES[0];
-      const roundStarter = determineFirstRoundOrder(averageSpeed(action.squad), averageSpeed(stage.deck.filter(isCatCard)));
+      const roundStarter = determineFirstRoundOrder(
+        averageSpeed(action.squad),
+        averageSpeed(stage.deck.filter(isCatCard))
+      );
       return {
         ...initialGameState,
         squad: action.squad,
@@ -117,13 +129,22 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         const placed: PlacedCard = { card, row: card.row, shielded: false, reduction: 0, boost: 0 };
         nextOwnBoard = { ...ownBoard, [card.row]: [...ownBoard[card.row], placed] };
       } else if (card.type === 'attack' && targetCardId) {
-        nextOpponentBoard = applyToTarget(opponentBoard, targetCardId, (p) => ({ ...p, reduction: p.reduction + card.value }));
+        nextOpponentBoard = applyToTarget(opponentBoard, targetCardId, (p) => ({
+          ...p,
+          reduction: p.reduction + card.value,
+        }));
       } else if (card.type === 'defend' && targetCardId) {
         nextOwnBoard = applyToTarget(ownBoard, targetCardId, (p) => ({ ...p, shielded: true }));
       } else if (card.type === 'heal' && targetCardId) {
-        nextOwnBoard = applyToTarget(ownBoard, targetCardId, (p) => ({ ...p, boost: p.boost + card.value }));
+        nextOwnBoard = applyToTarget(ownBoard, targetCardId, (p) => ({
+          ...p,
+          boost: p.boost + card.value,
+        }));
       } else if (card.type === 'debuff' && targetRow) {
-        nextOpponentBoard = applyToRow(opponentBoard, targetRow, (p) => ({ ...p, reduction: p.reduction + card.value }));
+        nextOpponentBoard = applyToRow(opponentBoard, targetRow, (p) => ({
+          ...p,
+          reduction: p.reduction + card.value,
+        }));
       }
 
       const nextHand = hand.filter((c) => c.id !== card.id);
@@ -177,7 +198,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'ACKNOWLEDGE_ROUND': {
-      const stageResult = resolveStage(state.roundsWonPlayer, state.roundsWonEnemy, state.roundsPlayed);
+      const stageResult = resolveStage(
+        state.roundsWonPlayer,
+        state.roundsWonEnemy,
+        state.roundsPlayed
+      );
       if (stageResult === 'enemy') {
         return { ...state, phase: 'GAME_OVER' };
       }
@@ -185,7 +210,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         const reward = STAGE_REWARDS[state.currentStageIndex] ?? 0;
         return { ...state, phase: 'STAGE_RESULT', coins: state.coins + reward };
       }
-      const nextRoundStarter = determineNextRoundOrder(state.lastRoundOutcome ?? 'tie', state.roundStarter);
+      const nextRoundStarter = determineNextRoundOrder(
+        state.lastRoundOutcome ?? 'tie',
+        state.roundStarter
+      );
       const { drawn, remaining } = drawCards(state.deck, ROUND_REPLENISH_SIZE);
       return {
         ...state,
@@ -208,7 +236,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return { ...state, phase: 'RUN_COMPLETE' };
       }
       const stage = ENEMY_STAGES[nextStageIndex];
-      const roundStarter = determineFirstRoundOrder(averageSpeed(state.squad), averageSpeed(stage.deck.filter(isCatCard)));
+      const roundStarter = determineFirstRoundOrder(
+        averageSpeed(state.squad),
+        averageSpeed(stage.deck.filter(isCatCard))
+      );
       return {
         ...state,
         currentStageIndex: nextStageIndex,

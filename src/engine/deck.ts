@@ -21,12 +21,18 @@ export function buildDeck(squad: CatCard[], specials: SpecialCard[]): DeckCard[]
   return deck;
 }
 
-export function drawCards(deck: DeckCard[], count: number): { drawn: DeckCard[]; remaining: DeckCard[] } {
+export function drawCards(
+  deck: DeckCard[],
+  count: number
+): { drawn: DeckCard[]; remaining: DeckCard[] } {
   return { drawn: deck.slice(0, count), remaining: deck.slice(count) };
 }
 
-export function buildStarterSpecialCards(specials: SpecialCard[], copiesPerCard = 3): SpecialCard[] {
+export function buildStarterSpecialCards(
+  specials: SpecialCard[],
+  copiesPerCard = 3
+): SpecialCard[] {
   return specials.flatMap((base) =>
-    Array.from({ length: copiesPerCard }, (_, i) => ({ ...base, id: `${base.id}-${i + 1}` })),
+    Array.from({ length: copiesPerCard }, (_, i) => ({ ...base, id: `${base.id}-${i + 1}` }))
   );
 }

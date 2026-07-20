@@ -24,11 +24,14 @@ describe('PLAY_CARD with a cat card', () => {
   it('places the card into its fixed row and removes it from hand', () => {
     const state = confirmedState();
     const catCard = state.playerHand.find((c) => 'row' in c)!;
-    const next = gameReducer({ ...state, phase: 'ROUND_PLAYER_TURN', activeSide: 'player' }, {
-      type: 'PLAY_CARD',
-      side: 'player',
-      card: catCard,
-    });
+    const next = gameReducer(
+      { ...state, phase: 'ROUND_PLAYER_TURN', activeSide: 'player' },
+      {
+        type: 'PLAY_CARD',
+        side: 'player',
+        card: catCard,
+      }
+    );
     const row = (catCard as { row: 'indoor' | 'outdoor' }).row;
     expect(next.playerBoard[row].some((p) => p.card.id === catCard.id)).toBe(true);
     expect(next.playerHand.some((c) => c.id === catCard.id)).toBe(false);
@@ -55,7 +58,17 @@ describe('PLAY_CARD guard against wrong-side actions', () => {
 describe('PASS from both sides', () => {
   it('resolves the round and increments the winner round count', () => {
     let state = confirmedState();
-    state = { ...state, phase: 'ROUND_PLAYER_TURN', activeSide: 'player', playerBoard: { indoor: [], outdoor: [{ card: MOCK_BREEDS[4], row: 'outdoor', shielded: false, reduction: 0, boost: 0 }] } };
+    state = {
+      ...state,
+      phase: 'ROUND_PLAYER_TURN',
+      activeSide: 'player',
+      playerBoard: {
+        indoor: [],
+        outdoor: [
+          { card: MOCK_BREEDS[4], row: 'outdoor', shielded: false, reduction: 0, boost: 0 },
+        ],
+      },
+    };
     state = gameReducer(state, { type: 'PASS', side: 'player' });
     expect(state.phase).toBe('ROUND_ENEMY_TURN');
     state = gameReducer(state, { type: 'PASS', side: 'enemy' });
@@ -76,13 +89,27 @@ describe('PASS guard against wrong-phase actions', () => {
 
 describe('ACKNOWLEDGE_ROUND', () => {
   it('moves to GAME_OVER when the enemy reaches 2 round wins', () => {
-    const state: GameState = { ...confirmedState(), roundsWonEnemy: 2, roundsWonPlayer: 0, roundsPlayed: 2, lastRoundOutcome: 'enemy' };
+    const state: GameState = {
+      ...confirmedState(),
+      roundsWonEnemy: 2,
+      roundsWonPlayer: 0,
+      roundsPlayed: 2,
+      lastRoundOutcome: 'enemy',
+    };
     const next = gameReducer(state, { type: 'ACKNOWLEDGE_ROUND' });
     expect(next.phase).toBe('GAME_OVER');
   });
 
   it('moves to STAGE_RESULT and awards coins when the player reaches 2 round wins', () => {
-    const state: GameState = { ...confirmedState(), roundsWonPlayer: 2, roundsWonEnemy: 0, roundsPlayed: 2, lastRoundOutcome: 'player', coins: 0, currentStageIndex: 0 };
+    const state: GameState = {
+      ...confirmedState(),
+      roundsWonPlayer: 2,
+      roundsWonEnemy: 0,
+      roundsPlayed: 2,
+      lastRoundOutcome: 'player',
+      coins: 0,
+      currentStageIndex: 0,
+    };
     const next = gameReducer(state, { type: 'ACKNOWLEDGE_ROUND' });
     expect(next.phase).toBe('STAGE_RESULT');
     expect(next.coins).toBe(20);
@@ -91,7 +118,12 @@ describe('ACKNOWLEDGE_ROUND', () => {
 
 describe('ACKNOWLEDGE_STAGE', () => {
   it('advances to the next stage and resets round counters', () => {
-    const state: GameState = { ...confirmedState(), currentStageIndex: 0, roundsWonPlayer: 2, roundsWonEnemy: 0 };
+    const state: GameState = {
+      ...confirmedState(),
+      currentStageIndex: 0,
+      roundsWonPlayer: 2,
+      roundsWonEnemy: 0,
+    };
     const next = gameReducer(state, { type: 'ACKNOWLEDGE_STAGE' });
     expect(next.currentStageIndex).toBe(1);
     expect(next.roundsWonPlayer).toBe(0);

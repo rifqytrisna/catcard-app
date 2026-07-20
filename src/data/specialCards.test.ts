@@ -9,7 +9,12 @@ describe('SPECIAL_CARDS', () => {
 
   it('covers all 4 special card types exactly once', () => {
     const types = SPECIAL_CARDS.map((c) => c.type).sort();
-    const expected: SpecialCardType[] = ['attack', 'debuff', 'defend', 'heal'].sort() as SpecialCardType[];
+    const expected: SpecialCardType[] = [
+      'attack',
+      'debuff',
+      'defend',
+      'heal',
+    ].sort() as SpecialCardType[];
     expect(types).toEqual(expected);
   });
 

@@ -5,7 +5,11 @@ const SAFE_LEAD_MARGIN = 3;
 
 export type EnemyDecision = { action: 'play'; card: DeckCard } | { action: 'pass' };
 
-export function decideEnemyAction(hand: DeckCard[], enemyPower: number, playerPower: number): EnemyDecision {
+export function decideEnemyAction(
+  hand: DeckCard[],
+  enemyPower: number,
+  playerPower: number
+): EnemyDecision {
   if (hand.length === 0) return { action: 'pass' };
   const lead = enemyPower - playerPower;
   if (lead >= SAFE_LEAD_MARGIN) return { action: 'pass' };

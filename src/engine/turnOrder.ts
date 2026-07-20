@@ -5,7 +5,10 @@ export function determineFirstRoundOrder(playerAvgSpeed: number, enemyAvgSpeed: 
   return playerAvgSpeed >= enemyAvgSpeed ? 'player' : 'enemy';
 }
 
-export function determineNextRoundOrder(previousRoundOutcome: RoundOutcome, previousStarter: Side): Side {
+export function determineNextRoundOrder(
+  previousRoundOutcome: RoundOutcome,
+  previousStarter: Side
+): Side {
   if (previousRoundOutcome === 'tie') return previousStarter;
   return previousRoundOutcome === 'player' ? 'enemy' : 'player';
 }

@@ -102,7 +102,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         squad: action.squad,
         deck: remaining,
         playerHand: drawn,
-        enemyHand: stage.deck,
+        enemyHand: [...stage.deck],
         roundStarter,
         activeSide: roundStarter,
         phase: roundStarter === 'player' ? 'ROUND_PLAYER_TURN' : 'ROUND_ENEMY_TURN',
@@ -243,7 +243,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         currentStageIndex: nextStageIndex,
-        enemyHand: stage.deck,
+        enemyHand: [...stage.deck],
         roundsWonPlayer: 0,
         roundsWonEnemy: 0,
         roundsPlayed: 0,

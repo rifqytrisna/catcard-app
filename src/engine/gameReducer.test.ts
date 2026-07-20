@@ -22,7 +22,15 @@ describe('CONFIRM_SQUAD', () => {
 
 describe('PLAY_CARD with a cat card', () => {
   it('places the card into its fixed row and removes it from hand', () => {
-    const state = confirmedState();
+    // Use a deck sized at or below the hand size (squad + 1 copy of each
+    // special) so every card is guaranteed to be drawn into the hand
+    // regardless of shuffle order, ensuring a squad cat card is always present.
+    const smallDeck = [...squad, ...buildStarterSpecialCards(SPECIAL_CARDS, 1)];
+    const state = gameReducer(initialGameState, {
+      type: 'CONFIRM_SQUAD',
+      squad,
+      deck: smallDeck,
+    });
     const catCard = state.playerHand.find((c) => 'row' in c)!;
     const next = gameReducer(
       { ...state, phase: 'ROUND_PLAYER_TURN', activeSide: 'player' },

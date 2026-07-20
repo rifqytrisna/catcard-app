@@ -35,6 +35,23 @@ describe('PLAY_CARD with a cat card', () => {
   });
 });
 
+describe('PLAY_CARD guard against wrong-side actions', () => {
+  it('is a no-op when the acting side is not the active side', () => {
+    const state = confirmedState();
+    const setup: GameState = { ...state, phase: 'ROUND_PLAYER_TURN', activeSide: 'player' };
+    const catCard = setup.enemyHand.find((c) => 'row' in c)!;
+    const next = gameReducer(setup, {
+      type: 'PLAY_CARD',
+      side: 'enemy',
+      card: catCard,
+    });
+    expect(next).toEqual(setup);
+    const row = (catCard as { row: 'indoor' | 'outdoor' }).row;
+    expect(next.enemyBoard[row].some((p) => p.card.id === catCard.id)).toBe(false);
+    expect(next.enemyHand.some((c) => c.id === catCard.id)).toBe(true);
+  });
+});
+
 describe('PASS from both sides', () => {
   it('resolves the round and increments the winner round count', () => {
     let state = confirmedState();
@@ -44,6 +61,16 @@ describe('PASS from both sides', () => {
     state = gameReducer(state, { type: 'PASS', side: 'enemy' });
     expect(state.phase).toBe('ROUND_RESOLUTION');
     expect(state.roundsWonPlayer).toBe(1);
+  });
+});
+
+describe('PASS guard against wrong-phase actions', () => {
+  it('is a no-op when the phase is not a turn phase', () => {
+    const state: GameState = { ...confirmedState(), phase: 'STAGE_RESULT', activeSide: 'player' };
+    const next = gameReducer(state, { type: 'PASS', side: 'player' });
+    expect(next).toEqual(state);
+    expect(next.phase).toBe('STAGE_RESULT');
+    expect(next.playerPassed).toBe(false);
   });
 });
 

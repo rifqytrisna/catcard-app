@@ -98,6 +98,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'PLAY_CARD': {
+      if (state.phase !== 'ROUND_PLAYER_TURN' && state.phase !== 'ROUND_ENEMY_TURN') {
+        return state;
+      }
+      if (action.side !== state.activeSide) {
+        return state;
+      }
+
       const { side, card, targetCardId, targetRow } = action;
       const hand = side === 'player' ? state.playerHand : state.enemyHand;
       const ownBoard = side === 'player' ? state.playerBoard : state.enemyBoard;
@@ -135,6 +142,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'PASS': {
+      if (state.phase !== 'ROUND_PLAYER_TURN' && state.phase !== 'ROUND_ENEMY_TURN') {
+        return state;
+      }
+      if (action.side !== state.activeSide) {
+        return state;
+      }
+
       const playerPassed = action.side === 'player' ? true : state.playerPassed;
       const enemyPassed = action.side === 'enemy' ? true : state.enemyPassed;
 

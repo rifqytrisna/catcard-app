@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import type { CatCard, DeckCard } from '../../types/game';
-import { MOCK_BREEDS } from '../../data/mockBreeds';
-import { SPECIAL_CARDS } from '../../data/specialCards';
+import type { CatCard, DeckCard, SpecialCard } from '../../types/game';
 import { buildDeck, buildStarterSpecialCards } from '../../engine/deck';
 import { CardView } from '../battle/CardView';
 
 const SQUAD_SIZE = 3;
 
 interface SquadSelectProps {
+  availableCards: CatCard[];
+  availableSpecials: SpecialCard[];
   onConfirm: (squad: CatCard[], deck: DeckCard[]) => void;
 }
 
-export function SquadSelect({ onConfirm }: SquadSelectProps) {
+export function SquadSelect({ availableCards, availableSpecials, onConfirm }: SquadSelectProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   function toggle(id: string) {
@@ -23,8 +23,8 @@ export function SquadSelect({ onConfirm }: SquadSelectProps) {
   }
 
   function confirm() {
-    const squad = MOCK_BREEDS.filter((card) => selectedIds.includes(card.id));
-    const deck = buildDeck(squad, buildStarterSpecialCards(SPECIAL_CARDS));
+    const squad = availableCards.filter((card) => selectedIds.includes(card.id));
+    const deck = buildDeck(squad, buildStarterSpecialCards(availableSpecials));
     onConfirm(squad, deck);
   }
 
@@ -34,7 +34,7 @@ export function SquadSelect({ onConfirm }: SquadSelectProps) {
         Choose your squad ({selectedIds.length}/{SQUAD_SIZE})
       </h1>
       <div className="mb-4 flex flex-wrap gap-2">
-        {MOCK_BREEDS.map((card) => (
+        {availableCards.map((card) => (
           <CardView key={card.id} card={card} onClick={() => toggle(card.id)} />
         ))}
       </div>

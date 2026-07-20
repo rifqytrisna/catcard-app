@@ -1,20 +1,55 @@
 import { useGameEngine } from './hooks/useGameEngine';
+import { useCatBreeds } from './hooks/useCatBreeds';
+import { usePlayerSave } from './hooks/usePlayerSave';
 import { SquadSelect } from './components/squad/SquadSelect';
+import { GachaScreen } from './components/gacha/GachaScreen';
 import { Board } from './components/battle/Board';
 import { Hand } from './components/battle/Hand';
 import { RoundStatusBar } from './components/battle/RoundStatusBar';
 import { ENEMY_STAGES } from './data/enemies';
-import { isCatCard } from './types/game';
+import { SPECIAL_CARDS } from './data/specialCards';
+import { isCatCard, type CatCard } from './types/game';
+
+const GACHA_PULL_COST = 50;
 
 export default function App() {
+  const { data: catPool, isLoading } = useCatBreeds();
+
+  if (isLoading || !catPool) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-900 text-white">
+        Loading cats…
+      </div>
+    );
+  }
+
+  // Rendered only once catPool has resolved, so usePlayerSave's initial
+  // LocalStorage load always sees the real starter card pool instead of an
+  // empty placeholder (its internal useState initializer only runs once).
+  return <GameApp catPool={catPool} />;
+}
+
+function GameApp({ catPool }: { catPool: CatCard[] }) {
+  const { save, addCoins, addPulledCardToOwned } = usePlayerSave(catPool, SPECIAL_CARDS);
   const { state, dispatch } = useGameEngine();
 
   if (state.phase === 'SQUAD_SELECT') {
     return (
       <div className="min-h-screen bg-slate-900">
         <SquadSelect
+          availableCards={save.ownedCards}
+          availableSpecials={save.ownedSpecialCards}
           onConfirm={(squad, deck) => dispatch({ type: 'CONFIRM_SQUAD', squad, deck })}
         />
+        <div className="p-4">
+          <GachaScreen
+            pool={catPool}
+            coins={save.coins}
+            cost={GACHA_PULL_COST}
+            onSpendCoins={(amount) => addCoins(-amount)}
+            onPulled={(card) => addPulledCardToOwned(card)}
+          />
+        </div>
       </div>
     );
   }
@@ -50,7 +85,10 @@ export default function App() {
         <p>Coins: {state.coins}</p>
         <button
           type="button"
-          onClick={() => dispatch({ type: 'ACKNOWLEDGE_STAGE' })}
+          onClick={() => {
+            addCoins(state.coins - save.coins);
+            dispatch({ type: 'ACKNOWLEDGE_STAGE' });
+          }}
           className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-900"
         >
           Continue
@@ -68,7 +106,7 @@ export default function App() {
         stageName={stage.name}
         roundsWonPlayer={state.roundsWonPlayer}
         roundsWonEnemy={state.roundsWonEnemy}
-        coins={state.coins}
+        coins={save.coins}
       />
       <Board board={state.enemyBoard} label="Enemy" />
       <Board board={state.playerBoard} label="You" />
@@ -80,9 +118,6 @@ export default function App() {
           if (isCatCard(card)) {
             dispatch({ type: 'PLAY_CARD', side: 'player', card });
           }
-          // Targeted specials (attack/heal/defend/debuff) are wired to
-          // explicit target selection in a later polish pass; for now
-          // they default to the first available friendly/enemy card or row.
         }}
       />
     </div>

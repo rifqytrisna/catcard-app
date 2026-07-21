@@ -1,14 +1,16 @@
+import { useState } from 'react';
 import { useGameEngine } from './hooks/useGameEngine';
 import { useCatBreeds } from './hooks/useCatBreeds';
 import { usePlayerSave } from './hooks/usePlayerSave';
-import { SquadSelect } from './components/squad/SquadSelect';
+import { DeckBuilder } from './components/squad/DeckBuilder';
 import { GachaScreen } from './components/gacha/GachaScreen';
 import { Board } from './components/battle/Board';
 import { Hand } from './components/battle/Hand';
 import { RoundStatusBar } from './components/battle/RoundStatusBar';
+import { TargetingBanner } from './components/battle/TargetingBanner';
 import { ENEMY_STAGES } from './data/enemies';
 import { SPECIAL_CARDS } from './data/specialCards';
-import { isCatCard, type CatCard } from './types/game';
+import { isCatCard, type CatCard, type Row, type SpecialCard } from './types/game';
 
 const GACHA_PULL_COST = 50;
 
@@ -35,13 +37,15 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
     SPECIAL_CARDS
   );
   const { state, dispatch, shaking } = useGameEngine();
+  const [pendingSpecial, setPendingSpecial] = useState<SpecialCard | null>(null);
 
   if (state.phase === 'SQUAD_SELECT') {
     return (
       <div className="min-h-screen bg-slate-900">
-        <SquadSelect
+        <DeckBuilder
           availableCards={save.ownedCards}
           availableSpecials={save.ownedSpecialCards}
+          initialSelectedIds={save.deckCardIds}
           onConfirm={(squad, deck) => {
             setSquad(squad.map((c) => c.id));
             setDeck(deck.map((c) => c.id));
@@ -107,6 +111,18 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
   const stage = ENEMY_STAGES[state.currentStageIndex];
   const isPlayerTurn = state.phase === 'ROUND_PLAYER_TURN';
 
+  function playPendingSpecial(target?: { targetCardId?: string; targetRow?: Row }) {
+    if (!pendingSpecial) return;
+    dispatch({ type: 'PLAY_CARD', side: 'player', card: pendingSpecial, ...target });
+    setPendingSpecial(null);
+  }
+
+  const isTargeting = pendingSpecial !== null;
+  const targetingEnemyCard = pendingSpecial?.type === 'attack';
+  const targetingEnemyRow = pendingSpecial?.type === 'debuff';
+  const targetingFriendlyCard =
+    pendingSpecial?.type === 'heal' || pendingSpecial?.type === 'defend';
+
   return (
     <div
       className={`flex min-h-screen flex-col gap-3 bg-slate-900 p-3 ${shaking ? 'animate-shake' : ''}`}
@@ -117,15 +133,36 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
         roundsWonEnemy={state.roundsWonEnemy}
         coins={save.coins}
       />
-      <Board board={state.enemyBoard} label="Enemy" />
-      <Board board={state.playerBoard} label="You" />
+      {pendingSpecial && (
+        <TargetingBanner
+          special={pendingSpecial}
+          onSkip={() => playPendingSpecial()}
+          onCancel={() => setPendingSpecial(null)}
+        />
+      )}
+      <Board
+        board={state.enemyBoard}
+        label="Enemy"
+        targetCards={targetingEnemyCard}
+        targetRows={targetingEnemyRow}
+        onTargetCard={(targetCardId) => playPendingSpecial({ targetCardId })}
+        onTargetRow={(targetRow) => playPendingSpecial({ targetRow })}
+      />
+      <Board
+        board={state.playerBoard}
+        label="You"
+        targetCards={targetingFriendlyCard}
+        onTargetCard={(targetCardId) => playPendingSpecial({ targetCardId })}
+      />
       <Hand
         cards={state.playerHand}
-        disabled={!isPlayerTurn || state.playerPassed}
+        disabled={!isPlayerTurn || state.playerPassed || isTargeting}
         onPass={() => dispatch({ type: 'PASS', side: 'player' })}
         onPlayCard={(card) => {
           if (isCatCard(card)) {
             dispatch({ type: 'PLAY_CARD', side: 'player', card });
+          } else {
+            setPendingSpecial(card);
           }
         }}
       />

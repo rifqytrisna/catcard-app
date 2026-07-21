@@ -8,11 +8,12 @@ beforeEach(() => {
 });
 
 describe('createFreshSave', () => {
-  it('builds a starter save with 0 coins and a valid squad', () => {
+  it('builds a starter save with 0 coins and an empty deck', () => {
     const save = createFreshSave(MOCK_BREEDS.slice(0, 5), SPECIAL_CARDS);
     expect(save.coins).toBe(0);
-    expect(save.squad).toHaveLength(3);
-    expect(save.deckCardIds.length).toBeGreaterThanOrEqual(3);
+    expect(save.squad).toHaveLength(0);
+    expect(save.deckCardIds).toHaveLength(0);
+    expect(save.ownedCards).toHaveLength(5);
   });
 });
 

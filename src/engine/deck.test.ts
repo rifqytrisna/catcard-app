@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { shuffle, buildDeck, drawCards, buildStarterSpecialCards } from './deck';
+import { shuffle, buildDeck, validateDeck, drawCards, buildStarterSpecialCards } from './deck';
 import { MOCK_BREEDS } from '../data/mockBreeds';
 import { SPECIAL_CARDS } from '../data/specialCards';
+import { makeUnitPool, makeSpecialPool } from '../test/deckFixtures';
 
 function mulberry32(seed: number) {
   return () => {
@@ -27,22 +28,54 @@ describe('shuffle', () => {
   });
 });
 
-describe('buildDeck', () => {
-  const starterSpecials = buildStarterSpecialCards(SPECIAL_CARDS);
+describe('validateDeck', () => {
+  it('rejects a deck below the minimum', () => {
+    const result = validateDeck(makeUnitPool(19), []);
+    expect(result.valid).toBe(false);
+    expect(result.reason).toMatch(/min 20/);
+  });
 
-  it('combines squad and specials when within range', () => {
-    const squad = MOCK_BREEDS.slice(0, 3);
-    const deck = buildDeck(squad, starterSpecials);
-    expect(deck).toHaveLength(15);
+  it('accepts a deck at the minimum', () => {
+    expect(validateDeck(makeUnitPool(20), []).valid).toBe(true);
+  });
+
+  it('accepts a deck at the maximum', () => {
+    expect(validateDeck(makeUnitPool(30), []).valid).toBe(true);
+  });
+
+  it('rejects a deck above the maximum', () => {
+    const result = validateDeck(makeUnitPool(31), []);
+    expect(result.valid).toBe(false);
+    expect(result.reason).toMatch(/max 30/);
+  });
+
+  it('accepts exactly 10 specials', () => {
+    expect(validateDeck(makeUnitPool(15), makeSpecialPool(10)).valid).toBe(true);
+  });
+
+  it('rejects more than 10 specials', () => {
+    const result = validateDeck(makeUnitPool(15), makeSpecialPool(11));
+    expect(result.valid).toBe(false);
+    expect(result.reason).toMatch(/special/i);
+  });
+});
+
+describe('buildDeck', () => {
+  it('concatenates units and specials for a valid deck', () => {
+    const deck = buildDeck(makeUnitPool(20), makeSpecialPool(5));
+    expect(deck).toHaveLength(25);
   });
 
   it('throws when the deck is too small', () => {
-    expect(() => buildDeck(MOCK_BREEDS.slice(0, 1), [])).toThrow(/at least 15/);
+    expect(() => buildDeck(makeUnitPool(10), [])).toThrow(/min 20/);
   });
 
   it('throws when the deck is too large', () => {
-    const tooManySpecials = buildStarterSpecialCards(SPECIAL_CARDS, 10);
-    expect(() => buildDeck(MOCK_BREEDS.slice(0, 3), tooManySpecials)).toThrow(/at most 25/);
+    expect(() => buildDeck(makeUnitPool(25), makeSpecialPool(6))).toThrow(/max 30/);
+  });
+
+  it('throws when there are too many specials', () => {
+    expect(() => buildDeck(makeUnitPool(15), makeSpecialPool(11))).toThrow(/special/i);
   });
 });
 

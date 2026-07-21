@@ -1,5 +1,5 @@
 import type { CatCard, SpecialCard, DeckCard } from '../types/game';
-import { MIN_DECK_SIZE, MAX_DECK_SIZE } from './constants';
+import { MIN_DECK_SIZE, MAX_DECK_SIZE, MAX_SPECIAL_CARDS } from './constants';
 
 export function shuffle<T>(items: T[], rng: () => number = Math.random): T[] {
   const result = [...items];
@@ -10,15 +10,32 @@ export function shuffle<T>(items: T[], rng: () => number = Math.random): T[] {
   return result;
 }
 
-export function buildDeck(squad: CatCard[], specials: SpecialCard[]): DeckCard[] {
-  const deck: DeckCard[] = [...squad, ...specials];
-  if (deck.length < MIN_DECK_SIZE) {
-    throw new Error(`Deck must have at least ${MIN_DECK_SIZE} cards, got ${deck.length}`);
+export function validateDeck(
+  units: CatCard[],
+  specials: SpecialCard[]
+): { valid: boolean; reason?: string } {
+  const total = units.length + specials.length;
+  if (total < MIN_DECK_SIZE) {
+    return {
+      valid: false,
+      reason: `Need ${MIN_DECK_SIZE - total} more card(s) (min ${MIN_DECK_SIZE})`,
+    };
   }
-  if (deck.length > MAX_DECK_SIZE) {
-    throw new Error(`Deck must have at most ${MAX_DECK_SIZE} cards, got ${deck.length}`);
+  if (total > MAX_DECK_SIZE) {
+    return { valid: false, reason: `Too many cards (max ${MAX_DECK_SIZE})` };
   }
-  return deck;
+  if (specials.length > MAX_SPECIAL_CARDS) {
+    return { valid: false, reason: `Too many special cards (max ${MAX_SPECIAL_CARDS})` };
+  }
+  return { valid: true };
+}
+
+export function buildDeck(units: CatCard[], specials: SpecialCard[]): DeckCard[] {
+  const result = validateDeck(units, specials);
+  if (!result.valid) {
+    throw new Error(result.reason);
+  }
+  return [...units, ...specials];
 }
 
 export function drawCards(

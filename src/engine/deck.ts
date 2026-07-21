@@ -44,12 +44,3 @@ export function drawCards(
 ): { drawn: DeckCard[]; remaining: DeckCard[] } {
   return { drawn: deck.slice(0, count), remaining: deck.slice(count) };
 }
-
-export function buildStarterSpecialCards(
-  specials: SpecialCard[],
-  copiesPerCard = 3
-): SpecialCard[] {
-  return specials.flatMap((base) =>
-    Array.from({ length: copiesPerCard }, (_, i) => ({ ...base, id: `${base.id}-${i + 1}` }))
-  );
-}

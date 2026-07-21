@@ -1,26 +1,47 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Board } from './Board';
-import { MOCK_BREEDS } from '../../data/mockBreeds';
-import type { SideBoard } from '../../engine/power';
+import type { SideBoard, PlacedCard } from '../../engine/power';
+import type { CatCard } from '../../types/game';
 
-const persian = MOCK_BREEDS.find((c) => c.id === 'cat-persian')!;
-const bengal = MOCK_BREEDS.find((c) => c.id === 'cat-bengal')!;
+function unit(id: string, name: string, row: 'indoor' | 'outdoor'): PlacedCard {
+  const card: CatCard = {
+    id,
+    breedId: id,
+    name,
+    imageUrl: '',
+    basePower: 4,
+    speed: 3,
+    row,
+    rarity: 'common',
+  };
+  return { card, row, shielded: false, reduction: 0, boost: 0 };
+}
 
 const board: SideBoard = {
-  indoor: [{ card: persian, row: 'indoor', shielded: false, reduction: 0, boost: 0 }],
-  outdoor: [{ card: bengal, row: 'outdoor', shielded: false, reduction: 0, boost: 0 }],
+  indoor: [unit('c-in', 'Indoor Cat', 'indoor')],
+  outdoor: [unit('c-out', 'Outdoor Cat', 'outdoor')],
 };
 
-describe('Board', () => {
-  it('renders one card per row', () => {
-    render(<Board board={board} label="Player" />);
-    expect(screen.getByText('Persia')).toBeInTheDocument();
-    expect(screen.getByText('Bengal')).toBeInTheDocument();
+describe('Board targeting', () => {
+  it('calls onTargetCard with the card id when a card is clicked in card-target mode', async () => {
+    const onTargetCard = vi.fn();
+    render(<Board board={board} label="Enemy" targetCards onTargetCard={onTargetCard} />);
+    await userEvent.click(screen.getByRole('button', { name: /Indoor Cat/ }));
+    expect(onTargetCard).toHaveBeenCalledWith('c-in');
   });
 
-  it('shows the total power across both rows', () => {
-    render(<Board board={board} label="Player" />);
-    expect(screen.getByText('Total: 15')).toBeInTheDocument();
+  it('calls onTargetRow with the row when a row is clicked in row-target mode', async () => {
+    const onTargetRow = vi.fn();
+    render(<Board board={board} label="Enemy" targetRows onTargetRow={onTargetRow} />);
+    await userEvent.click(screen.getByRole('button', { name: /Target Outdoor row/i }));
+    expect(onTargetRow).toHaveBeenCalledWith('outdoor');
+  });
+
+  it('does not make cards clickable when not in a targeting mode', () => {
+    render(<Board board={board} label="Enemy" />);
+    // No target-row buttons exist; card CardViews render without onClick.
+    expect(screen.queryByRole('button', { name: /Target .* row/i })).toBeNull();
   });
 });

@@ -44,4 +44,15 @@ describe('Board targeting', () => {
     // No target-row buttons exist; card CardViews render without onClick.
     expect(screen.queryByRole('button', { name: /Target .* row/i })).toBeNull();
   });
+
+  it('removes individual cards from tab order in row-target mode', () => {
+    render(<Board board={board} label="Enemy" targetRows onTargetRow={() => {}} />);
+    expect(screen.getByRole('button', { name: /Indoor Cat/ })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('button', { name: /Outdoor Cat/ })).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('keeps default tab order for cards in card-target mode', () => {
+    render(<Board board={board} label="Enemy" targetCards onTargetCard={() => {}} />);
+    expect(screen.getByRole('button', { name: /Indoor Cat/ })).not.toHaveAttribute('tabindex');
+  });
 });

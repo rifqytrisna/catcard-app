@@ -1,14 +1,43 @@
-import { useEffect, useReducer } from 'react';
+import { useCallback, useEffect, useReducer } from 'react';
 import { gameReducer, initialGameState, type GameAction } from '../engine/gameReducer';
 import { decideEnemyAction } from '../engine/enemyAI';
 import { totalRowPower, type PlacedCard } from '../engine/power';
 import { isCatCard } from '../types/game';
+import { audioManager } from '../audio/audioManager';
+import { useScreenShake } from './useScreenShake';
 
 const AI_DELAY_MS = 700;
 const ROUND_RESOLUTION_DELAY_MS = 1200;
 
+function playSfxForAction(action: GameAction): void {
+  if (action.type === 'PASS') {
+    audioManager.play('pass');
+    return;
+  }
+  if (action.type !== 'PLAY_CARD') return;
+  if (isCatCard(action.card)) {
+    audioManager.play('meow');
+  } else if (action.card.type === 'attack') {
+    audioManager.play('scratch');
+  } else if (action.card.type === 'heal') {
+    audioManager.play('chime');
+  }
+}
+
 export function useGameEngine() {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
+  const { shaking, triggerShake } = useScreenShake();
+
+  const dispatchWithEffects = useCallback(
+    (action: GameAction) => {
+      playSfxForAction(action);
+      if (action.type === 'PLAY_CARD' && !isCatCard(action.card) && action.card.type === 'attack') {
+        triggerShake();
+      }
+      dispatch(action);
+    },
+    [triggerShake]
+  );
 
   useEffect(() => {
     if (state.phase !== 'ROUND_ENEMY_TURN') return;
@@ -20,7 +49,7 @@ export function useGameEngine() {
       const decision = decideEnemyAction(state.enemyHand, enemyPower, playerPower);
 
       if (decision.action === 'pass') {
-        dispatch({ type: 'PASS', side: 'enemy' });
+        dispatchWithEffects({ type: 'PASS', side: 'enemy' });
         return;
       }
 
@@ -33,10 +62,10 @@ export function useGameEngine() {
             ? { type: 'PLAY_CARD', side: 'enemy', card, targetCardId: enemyAll[0]?.card.id }
             : { type: 'PLAY_CARD', side: 'enemy', card, targetRow: pickWeakerPlayerRow(playerAll) };
 
-      dispatch(action);
+      dispatchWithEffects(action);
     }, AI_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [state.phase, state.enemyHand, state.enemyBoard, state.playerBoard]);
+  }, [state.phase, state.enemyHand, state.enemyBoard, state.playerBoard, dispatchWithEffects]);
 
   useEffect(() => {
     if (state.phase !== 'ROUND_RESOLUTION') return;
@@ -47,7 +76,7 @@ export function useGameEngine() {
     return () => clearTimeout(timer);
   }, [state.phase]);
 
-  return { state, dispatch };
+  return { state, dispatch: dispatchWithEffects, shaking };
 }
 
 function pickAttackTarget(playerAll: PlacedCard[]): string | undefined {

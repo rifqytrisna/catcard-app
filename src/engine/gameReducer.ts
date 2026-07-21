@@ -20,8 +20,8 @@ export interface GameState {
   enemyHand: DeckCard[];
   playerBoard: SideBoard;
   enemyBoard: SideBoard;
-  playerPassed: boolean;
-  enemyPassed: boolean;
+  consecutivePasses: number;
+  playerForfeitedRound: boolean;
   activeSide: Side;
   roundStarter: Side;
   roundsWonPlayer: number;
@@ -35,7 +35,7 @@ export interface GameState {
 export type GameAction =
   | { type: 'CONFIRM_SQUAD'; squad: CatCard[]; deck: DeckCard[]; startingCoins?: number }
   | { type: 'PLAY_CARD'; side: Side; card: DeckCard; targetCardId?: string; targetRow?: Row }
-  | { type: 'PASS'; side: Side }
+  | { type: 'PASS'; side: Side; forfeitRound?: boolean }
   | { type: 'ACKNOWLEDGE_ROUND' }
   | { type: 'ACKNOWLEDGE_STAGE' };
 
@@ -47,8 +47,8 @@ export const initialGameState: GameState = {
   enemyHand: [],
   playerBoard: { indoor: [], outdoor: [] },
   enemyBoard: { indoor: [], outdoor: [] },
-  playerPassed: false,
-  enemyPassed: false,
+  consecutivePasses: 0,
+  playerForfeitedRound: false,
   activeSide: 'player',
   roundStarter: 'player',
   roundsWonPlayer: 0,
@@ -149,8 +149,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
 
       const nextHand = hand.filter((c) => c.id !== card.id);
-      const otherPassed = side === 'player' ? state.enemyPassed : state.playerPassed;
-      const nextActiveSide: Side = otherPassed ? side : opponentOf(side);
 
       return {
         ...state,
@@ -158,8 +156,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         enemyHand: side === 'enemy' ? nextHand : state.enemyHand,
         playerBoard: side === 'player' ? nextOwnBoard : nextOpponentBoard,
         enemyBoard: side === 'enemy' ? nextOwnBoard : nextOpponentBoard,
-        activeSide: nextActiveSide,
-        phase: nextActiveSide === 'player' ? 'ROUND_PLAYER_TURN' : 'ROUND_ENEMY_TURN',
+        consecutivePasses: 0,
       };
     }
 
@@ -171,15 +168,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return state;
       }
 
-      const playerPassed = action.side === 'player' ? true : state.playerPassed;
-      const enemyPassed = action.side === 'enemy' ? true : state.enemyPassed;
+      const consecutivePasses = state.consecutivePasses + 1;
+      const playerForfeitedRound =
+        action.side === 'player' && action.forfeitRound ? true : state.playerForfeitedRound;
 
-      if (playerPassed && enemyPassed) {
+      if (consecutivePasses >= 2) {
         const outcome = resolveRound(state.playerBoard, state.enemyBoard);
         return {
           ...state,
-          playerPassed,
-          enemyPassed,
+          consecutivePasses,
+          playerForfeitedRound,
           roundsWonPlayer: state.roundsWonPlayer + (outcome === 'player' ? 1 : 0),
           roundsWonEnemy: state.roundsWonEnemy + (outcome === 'enemy' ? 1 : 0),
           roundsPlayed: state.roundsPlayed + 1,
@@ -191,8 +189,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const nextActiveSide = opponentOf(action.side);
       return {
         ...state,
-        playerPassed,
-        enemyPassed,
+        consecutivePasses,
+        playerForfeitedRound,
         activeSide: nextActiveSide,
         phase: nextActiveSide === 'player' ? 'ROUND_PLAYER_TURN' : 'ROUND_ENEMY_TURN',
       };
@@ -222,8 +220,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         playerHand: [...state.playerHand, ...drawn],
         playerBoard: emptyBoard(),
         enemyBoard: emptyBoard(),
-        playerPassed: false,
-        enemyPassed: false,
+        consecutivePasses: 0,
+        playerForfeitedRound: false,
         roundStarter: nextRoundStarter,
         activeSide: nextRoundStarter,
         phase: nextRoundStarter === 'player' ? 'ROUND_PLAYER_TURN' : 'ROUND_ENEMY_TURN',
@@ -252,8 +250,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         activeSide: roundStarter,
         playerBoard: emptyBoard(),
         enemyBoard: emptyBoard(),
-        playerPassed: false,
-        enemyPassed: false,
+        consecutivePasses: 0,
+        playerForfeitedRound: false,
         phase: roundStarter === 'player' ? 'ROUND_PLAYER_TURN' : 'ROUND_ENEMY_TURN',
       };
     }

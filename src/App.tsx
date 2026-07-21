@@ -156,8 +156,9 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
       />
       <Hand
         cards={state.playerHand}
-        disabled={!isPlayerTurn || state.playerPassed || isTargeting}
+        disabled={!isPlayerTurn || isTargeting || state.playerForfeitedRound}
         onPass={() => dispatch({ type: 'PASS', side: 'player' })}
+        onForfeitRound={() => dispatch({ type: 'PASS', side: 'player', forfeitRound: true })}
         onPlayCard={(card) => {
           if (isCatCard(card)) {
             dispatch({ type: 'PLAY_CARD', side: 'player', card });

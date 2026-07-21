@@ -23,4 +23,22 @@ describe('CardView', () => {
     await userEvent.click(screen.getByText('Persia'));
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it('exposes aria-pressed when ariaPressed is provided', () => {
+    const { rerender } = render(<CardView card={MOCK_BREEDS[0]} ariaPressed={false} />);
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+
+    rerender(<CardView card={MOCK_BREEDS[0]} ariaPressed={true} />);
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('omits aria-pressed when ariaPressed is not provided', () => {
+    render(<CardView card={MOCK_BREEDS[0]} />);
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-pressed');
+  });
+
+  it('applies tabIndex to the underlying button when provided', () => {
+    render(<CardView card={MOCK_BREEDS[0]} tabIndex={-1} />);
+    expect(screen.getByRole('button')).toHaveAttribute('tabindex', '-1');
+  });
 });

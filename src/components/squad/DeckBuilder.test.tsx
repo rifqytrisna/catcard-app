@@ -44,6 +44,17 @@ describe('DeckBuilder', () => {
     expect(deck).toHaveLength(20);
   });
 
+  it('marks selected cards as pressed via aria-pressed', async () => {
+    render(
+      <DeckBuilder availableCards={units} availableSpecials={specials} onConfirm={() => {}} />
+    );
+    const first = unitButtons()[0];
+    expect(first).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(first);
+    expect(first).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('prefills selection from initialSelectedIds (owned ids only)', () => {
     const preselected = units.slice(0, 21).map((c) => c.id);
     render(

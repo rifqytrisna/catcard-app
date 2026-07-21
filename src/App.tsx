@@ -34,7 +34,7 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
     catPool,
     SPECIAL_CARDS
   );
-  const { state, dispatch } = useGameEngine();
+  const { state, dispatch, shaking } = useGameEngine();
 
   if (state.phase === 'SQUAD_SELECT') {
     return (
@@ -108,7 +108,9 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
   const isPlayerTurn = state.phase === 'ROUND_PLAYER_TURN';
 
   return (
-    <div className="flex min-h-screen flex-col gap-3 bg-slate-900 p-3">
+    <div
+      className={`flex min-h-screen flex-col gap-3 bg-slate-900 p-3 ${shaking ? 'animate-shake' : ''}`}
+    >
       <RoundStatusBar
         stageName={stage.name}
         roundsWonPlayer={state.roundsWonPlayer}

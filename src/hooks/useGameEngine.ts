@@ -68,6 +68,14 @@ export function useGameEngine() {
   }, [state.phase, state.enemyHand, state.enemyBoard, state.playerBoard, dispatchWithEffects]);
 
   useEffect(() => {
+    if (state.phase !== 'ROUND_PLAYER_TURN' || !state.playerForfeitedRound) return;
+    const timer = setTimeout(() => {
+      dispatchWithEffects({ type: 'PASS', side: 'player', forfeitRound: true });
+    }, AI_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [state.phase, state.playerForfeitedRound, dispatchWithEffects]);
+
+  useEffect(() => {
     if (state.phase !== 'ROUND_RESOLUTION') return;
     const timer = setTimeout(
       () => dispatch({ type: 'ACKNOWLEDGE_ROUND' }),

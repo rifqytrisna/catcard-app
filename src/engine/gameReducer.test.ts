@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { gameReducer, initialGameState, type GameState } from './gameReducer';
 import { MOCK_BREEDS } from '../data/mockBreeds';
-import { buildDeck, buildStarterSpecialCards } from './deck';
+import { buildStarterSpecialCards } from './deck';
 import { SPECIAL_CARDS } from '../data/specialCards';
+import { buildValidTestDeck } from '../test/deckFixtures';
 
 const squad = MOCK_BREEDS.slice(0, 3);
-const deck = buildDeck(squad, buildStarterSpecialCards(SPECIAL_CARDS));
+const deck = buildValidTestDeck().deck;
 
 function confirmedState(): GameState {
   return gameReducer(initialGameState, { type: 'CONFIRM_SQUAD', squad, deck });

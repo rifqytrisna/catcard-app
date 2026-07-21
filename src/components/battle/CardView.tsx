@@ -6,9 +6,16 @@ interface CardViewProps {
   onClick?: () => void;
   disabled?: boolean;
   powerOverride?: number;
+  highlighted?: boolean;
 }
 
-export function CardView({ card, onClick, disabled = false, powerOverride }: CardViewProps) {
+export function CardView({
+  card,
+  onClick,
+  disabled = false,
+  powerOverride,
+  highlighted = false,
+}: CardViewProps) {
   const power = isCatCard(card) ? (powerOverride ?? card.basePower) : card.value;
 
   return (
@@ -16,7 +23,9 @@ export function CardView({ card, onClick, disabled = false, powerOverride }: Car
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex w-24 flex-col items-center rounded-lg border border-slate-600 bg-slate-800 p-2 text-center transition hover:-translate-y-1 hover:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+      className={`flex w-24 flex-col items-center rounded-lg border ${
+        highlighted ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-600'
+      } bg-slate-800 p-2 text-center transition hover:-translate-y-1 hover:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0`}
     >
       <span className="text-sm font-semibold text-white">{card.name}</span>
       {isCatCard(card) && <span className="text-xs text-amber-300">{card.rarity}</span>}

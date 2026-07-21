@@ -8,13 +8,18 @@ import type { RawBreed } from './api/breedParser';
 
 vi.mock('./api/catApi', () => ({ fetchBreeds: vi.fn() }));
 
+vi.mock('./engine/deck', async (importActual) => {
+  const actual = await importActual<typeof import('./engine/deck')>();
+  return { ...actual, shuffle: <T,>(items: T[]): T[] => [...items].reverse() };
+});
+
 function makeRawBreeds(count: number): RawBreed[] {
   return Array.from({ length: count }, (_, i) => ({
     id: `test${i}`,
     name: `Test Breed ${i}`,
     energy_level: 3,
     intelligence: 2,
-    grooming: 2,
+    grooming: 10,
     indoor: i % 2,
   }));
 }
@@ -70,5 +75,32 @@ describe('App', () => {
     for (const id of saved.squad) {
       expect(saved.deckCardIds).toContain(id);
     }
+  });
+
+  it('lets the player start targeting a special card and cancel it', async () => {
+    renderApp();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Confirm Deck/ })).toBeInTheDocument()
+    );
+
+    // Select 16 units + all 4 owned specials = 20 cards.
+    const unitButtons = screen.getAllByRole('button', { name: /Test Breed/ });
+    for (let i = 0; i < 16; i++) await userEvent.click(unitButtons[i]);
+    for (const name of ['Cakar Maut', 'Lari Tidur', 'Beri Vitamin', 'Mengeong Keras']) {
+      await userEvent.click(screen.getByRole('button', { name: new RegExp(name) }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: /Confirm Deck/ }));
+
+    // Player moves first; hand contains the 4 specials (deck reversed on shuffle).
+    await waitFor(() => expect(screen.getByText('You')).toBeInTheDocument());
+    const handAttack = screen.getByRole('button', { name: /Cakar Maut/ });
+    await userEvent.click(handAttack);
+
+    // Targeting banner appears.
+    expect(screen.getByText(/enemy card/i)).toBeInTheDocument();
+
+    // Cancel closes it without playing.
+    await userEvent.click(screen.getByRole('button', { name: /Cancel/i }));
+    expect(screen.queryByText(/enemy card/i)).toBeNull();
   });
 });

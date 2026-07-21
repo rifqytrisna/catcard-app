@@ -14,13 +14,12 @@ export function createFreshSave(
   starterCards: CatCard[],
   starterSpecials: SpecialCard[]
 ): PlayerSave {
-  const squadCards = starterCards.slice(0, 3);
   return {
     coins: 0,
     ownedCards: starterCards,
     ownedSpecialCards: starterSpecials,
-    squad: squadCards.map((c) => c.id),
-    deckCardIds: [...squadCards.map((c) => c.id), ...starterSpecials.map((c) => c.id)],
+    squad: [],
+    deckCardIds: [],
   };
 }
 

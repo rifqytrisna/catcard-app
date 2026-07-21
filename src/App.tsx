@@ -1,7 +1,7 @@
 import { useGameEngine } from './hooks/useGameEngine';
 import { useCatBreeds } from './hooks/useCatBreeds';
 import { usePlayerSave } from './hooks/usePlayerSave';
-import { SquadSelect } from './components/squad/SquadSelect';
+import { DeckBuilder } from './components/squad/DeckBuilder';
 import { GachaScreen } from './components/gacha/GachaScreen';
 import { Board } from './components/battle/Board';
 import { Hand } from './components/battle/Hand';
@@ -39,9 +39,10 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
   if (state.phase === 'SQUAD_SELECT') {
     return (
       <div className="min-h-screen bg-slate-900">
-        <SquadSelect
+        <DeckBuilder
           availableCards={save.ownedCards}
           availableSpecials={save.ownedSpecialCards}
+          initialSelectedIds={save.deckCardIds}
           onConfirm={(squad, deck) => {
             setSquad(squad.map((c) => c.id));
             setDeck(deck.map((c) => c.id));

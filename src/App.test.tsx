@@ -3,10 +3,21 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
+import { fetchBreeds } from './api/catApi';
+import type { RawBreed } from './api/breedParser';
 
-vi.mock('./api/catApi', () => ({
-  fetchBreeds: vi.fn().mockRejectedValue(new Error('offline in tests, use local fixture')),
-}));
+vi.mock('./api/catApi', () => ({ fetchBreeds: vi.fn() }));
+
+function makeRawBreeds(count: number): RawBreed[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `test${i}`,
+    name: `Test Breed ${i}`,
+    energy_level: 3,
+    intelligence: 2,
+    grooming: 2,
+    indoor: i % 2,
+  }));
+}
 
 function renderApp() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -19,52 +30,44 @@ function renderApp() {
 
 beforeEach(() => {
   localStorage.clear();
+  vi.mocked(fetchBreeds).mockResolvedValue(makeRawBreeds(22));
 });
 
 describe('App', () => {
-  it('renders SquadSelect once breed data loads', async () => {
+  it('renders the DeckBuilder once breed data loads', async () => {
     renderApp();
-    await waitFor(() => expect(screen.getByText(/Choose your squad/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Total 0\/20–30/)).toBeInTheDocument());
   });
 
-  it('renders the battle board after confirming a squad', async () => {
+  it('renders the battle board after confirming a deck', async () => {
     renderApp();
-    await waitFor(() => expect(screen.getByText(/Choose your squad/)).toBeInTheDocument());
-    const cards = screen.getAllByRole('button', { name: /./ }).slice(0, 3);
-    await userEvent.click(cards[0]);
-    await userEvent.click(cards[1]);
-    await userEvent.click(cards[2]);
-    await userEvent.click(screen.getByRole('button', { name: 'Confirm Squad' }));
-    expect(screen.getByText('Kutu Nakal')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Confirm Deck/ })).toBeInTheDocument()
+    );
+    const unitButtons = screen.getAllByRole('button', { name: /Test Breed/ });
+    for (let i = 0; i < 20; i++) await userEvent.click(unitButtons[i]);
+    await userEvent.click(screen.getByRole('button', { name: /Confirm Deck/ }));
+
+    // Battle view renders both board labels.
+    expect(screen.getByText('You')).toBeInTheDocument();
+    expect(screen.getByText('Enemy')).toBeInTheDocument();
   });
 
-  it('persists the confirmed squad and deck selection to LocalStorage', async () => {
+  it('persists the confirmed deck to LocalStorage', async () => {
     renderApp();
-    await waitFor(() => expect(screen.getByText(/Choose your squad/)).toBeInTheDocument());
-
-    // Deliberately pick cards 4-6 in pool order (Sphynx, Bengal, Ragdoll),
-    // NOT the first 3 (Persian, Siamese, Maine Coon) which is also the
-    // starter squad createFreshSave would pick by default. This ensures the
-    // assertion below can only pass if the player's actual selection was
-    // persisted, not the untouched starter squad.
-    const cardButtons = screen.getAllByRole('button', { name: /./ }).slice(3, 6);
-    await userEvent.click(cardButtons[0]);
-    await userEvent.click(cardButtons[1]);
-    await userEvent.click(cardButtons[2]);
-    await userEvent.click(screen.getByRole('button', { name: 'Confirm Squad' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Confirm Deck/ })).toBeInTheDocument()
+    );
+    const unitButtons = screen.getAllByRole('button', { name: /Test Breed/ });
+    for (let i = 0; i < 20; i++) await userEvent.click(unitButtons[i]);
+    await userEvent.click(screen.getByRole('button', { name: /Confirm Deck/ }));
 
     const raw = localStorage.getItem('catcard-save-v1');
     expect(raw).not.toBeNull();
     const saved = JSON.parse(raw!) as { squad: string[]; deckCardIds: string[] };
-
-    const expectedSquadIds = ['cat-sphy', 'cat-beng', 'cat-ragd'];
-    expect(saved.squad).toHaveLength(3);
-    expect(new Set(saved.squad)).toEqual(new Set(expectedSquadIds));
-    // Not the default starter squad (first 3 in pool order).
-    expect(saved.squad).not.toEqual(['cat-pers', 'cat-siam', 'cat-mcoo']);
-
-    expect(saved.deckCardIds).toHaveLength(15);
-    for (const id of expectedSquadIds) {
+    expect(saved.squad).toHaveLength(20);
+    expect(saved.deckCardIds).toHaveLength(20);
+    for (const id of saved.squad) {
       expect(saved.deckCardIds).toContain(id);
     }
   });

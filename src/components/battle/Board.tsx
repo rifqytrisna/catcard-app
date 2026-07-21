@@ -36,26 +36,33 @@ export function Board({
   }
 
   function renderRow(row: Row, placedList: PlacedCard[]) {
-    const label = row === 'indoor' ? 'Indoor' : 'Outdoor';
+    const rowLabel = row === 'indoor' ? 'Indoor' : 'Outdoor';
     const cards = <div className="flex gap-2">{renderCards(placedList)}</div>;
     if (!targetRows) {
       return (
         <div>
-          <p className="mb-1 text-xs uppercase text-slate-400">{label}</p>
+          <p className="mb-1 text-xs uppercase text-slate-400">{rowLabel}</p>
           {cards}
         </div>
       );
     }
     return (
-      <button
-        type="button"
-        aria-label={`Target ${label} row`}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`Target ${rowLabel} row`}
         onClick={() => onTargetRow?.(row)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onTargetRow?.(row);
+          }
+        }}
         className="w-full rounded-lg border border-amber-400 p-1 text-left ring-1 ring-amber-400"
       >
-        <p className="mb-1 text-xs uppercase text-slate-400">{label}</p>
+        <p className="mb-1 text-xs uppercase text-slate-400">{rowLabel}</p>
         {cards}
-      </button>
+      </div>
     );
   }
 

@@ -1,8 +1,9 @@
 export const OUTDOOR_POWER_BONUS = 2;
 export const INDOOR_RESIST_FACTOR = 0.5;
 export const MAX_TIGHT_BOND_COPIES = 3;
-export const MIN_DECK_SIZE = 15;
-export const MAX_DECK_SIZE = 25;
+export const MIN_DECK_SIZE = 20;
+export const MAX_DECK_SIZE = 30;
+export const MAX_SPECIAL_CARDS = 10;
 export const INITIAL_HAND_SIZE = 10;
 export const ROUND_REPLENISH_SIZE = 2;
 export const STAGE_COUNT = 3;

@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useGameEngine } from './useGameEngine';
-import { MOCK_BREEDS } from '../data/mockBreeds';
-import { buildDeck, buildStarterSpecialCards } from '../engine/deck';
 import { SPECIAL_CARDS } from '../data/specialCards';
 import { audioManager } from '../audio/audioManager';
+import { buildValidTestDeck } from '../test/deckFixtures';
 
 vi.mock('../audio/audioManager', () => ({
   audioManager: { play: vi.fn(), setMuted: vi.fn() },
@@ -26,8 +25,7 @@ describe('useGameEngine', () => {
 
   it('auto-plays the enemy turn after a delay when it is the enemy phase', () => {
     const { result } = renderHook(() => useGameEngine());
-    const squad = MOCK_BREEDS.slice(0, 3);
-    const deck = buildDeck(squad, buildStarterSpecialCards(SPECIAL_CARDS));
+    const { squad, deck } = buildValidTestDeck();
 
     act(() => {
       result.current.dispatch({ type: 'CONFIRM_SQUAD', squad, deck });
@@ -49,8 +47,7 @@ describe('useGameEngine', () => {
 describe('useGameEngine side effects', () => {
   it('plays "meow" when a cat card is played', () => {
     const { result } = renderHook(() => useGameEngine());
-    const squad = MOCK_BREEDS.slice(0, 3);
-    const deck = buildDeck(squad, buildStarterSpecialCards(SPECIAL_CARDS));
+    const { squad, deck } = buildValidTestDeck();
     act(() => result.current.dispatch({ type: 'CONFIRM_SQUAD', squad, deck }));
 
     if (result.current.state.phase === 'ROUND_PLAYER_TURN') {
@@ -62,8 +59,7 @@ describe('useGameEngine side effects', () => {
 
   it('triggers shaking when an attack special card is played', () => {
     const { result } = renderHook(() => useGameEngine());
-    const squad = MOCK_BREEDS.slice(0, 3);
-    const deck = buildDeck(squad, buildStarterSpecialCards(SPECIAL_CARDS));
+    const { squad, deck } = buildValidTestDeck();
     act(() => result.current.dispatch({ type: 'CONFIRM_SQUAD', squad, deck }));
 
     if (result.current.state.phase === 'ROUND_PLAYER_TURN') {

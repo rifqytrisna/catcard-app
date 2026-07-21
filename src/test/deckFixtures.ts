@@ -25,3 +25,15 @@ export function buildValidTestDeck(): { squad: CatCard[]; deck: DeckCard[] } {
   const specials = makeSpecialPool(5);
   return { squad, deck: buildDeck(squad, specials) };
 }
+
+// `copiesPerCard` copies of each base special, with unique ids. Used by
+// tests that need a small deterministic deck without pulling in the full
+// makeSpecialPool cycling scheme.
+export function buildStarterSpecialCards(
+  specials: SpecialCard[],
+  copiesPerCard = 3
+): SpecialCard[] {
+  return specials.flatMap((base) =>
+    Array.from({ length: copiesPerCard }, (_, i) => ({ ...base, id: `${base.id}-${i + 1}` }))
+  );
+}

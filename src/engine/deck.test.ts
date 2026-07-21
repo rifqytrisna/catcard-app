@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { shuffle, buildDeck, validateDeck, drawCards, buildStarterSpecialCards } from './deck';
+import { shuffle, buildDeck, validateDeck, drawCards } from './deck';
 import { MOCK_BREEDS } from '../data/mockBreeds';
-import { SPECIAL_CARDS } from '../data/specialCards';
 import { makeUnitPool, makeSpecialPool } from '../test/deckFixtures';
 
 function mulberry32(seed: number) {
@@ -92,13 +91,5 @@ describe('drawCards', () => {
     const { drawn, remaining } = drawCards(deck, 5);
     expect(drawn).toHaveLength(2);
     expect(remaining).toHaveLength(0);
-  });
-});
-
-describe('buildStarterSpecialCards', () => {
-  it('creates the requested number of copies per base card with unique ids', () => {
-    const cards = buildStarterSpecialCards(SPECIAL_CARDS, 3);
-    expect(cards).toHaveLength(12);
-    expect(new Set(cards.map((c) => c.id)).size).toBe(12);
   });
 });

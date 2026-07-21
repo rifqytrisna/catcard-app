@@ -31,6 +31,7 @@ export function Board({
         powerOverride={totalRowPower([placed], allCards)}
         highlighted={targetCards}
         onClick={targetCards ? () => onTargetCard?.(placed.card.id) : undefined}
+        tabIndex={targetRows && !targetCards ? -1 : undefined}
       />
     ));
   }

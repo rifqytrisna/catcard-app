@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { gameReducer, initialGameState, type GameState } from './gameReducer';
 import { MOCK_BREEDS } from '../data/mockBreeds';
-import { buildStarterSpecialCards } from './deck';
 import { SPECIAL_CARDS } from '../data/specialCards';
-import { buildValidTestDeck } from '../test/deckFixtures';
+import { buildValidTestDeck, buildStarterSpecialCards } from '../test/deckFixtures';
 
 const squad = MOCK_BREEDS.slice(0, 3);
 const deck = buildValidTestDeck().deck;

@@ -69,6 +69,7 @@ export function DeckBuilder({
             card={card}
             onClick={() => toggle(card.id)}
             highlighted={selectedIds.has(card.id)}
+            ariaPressed={selectedIds.has(card.id)}
           />
         ))}
       </div>
@@ -81,6 +82,7 @@ export function DeckBuilder({
             card={card}
             onClick={() => toggle(card.id)}
             highlighted={selectedIds.has(card.id)}
+            ariaPressed={selectedIds.has(card.id)}
           />
         ))}
       </div>

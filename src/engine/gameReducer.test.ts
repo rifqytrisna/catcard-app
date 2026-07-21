@@ -167,6 +167,22 @@ describe('PASS with forfeitRound', () => {
     const next = gameReducer(setup, { type: 'PASS', side: 'player' });
     expect(next.playerForfeitedRound).toBe(false);
   });
+
+  it('persists through an intervening enemy play and pass', () => {
+    let state = gameReducer(smallHandState(), {
+      type: 'PASS',
+      side: 'player',
+      forfeitRound: true,
+    });
+    expect(state.playerForfeitedRound).toBe(true);
+
+    const enemyCard = state.enemyHand.find((c) => 'row' in c)!;
+    state = gameReducer(state, { type: 'PLAY_CARD', side: 'enemy', card: enemyCard });
+    expect(state.playerForfeitedRound).toBe(true);
+
+    state = gameReducer(state, { type: 'PASS', side: 'enemy' });
+    expect(state.playerForfeitedRound).toBe(true);
+  });
 });
 
 describe('PASS guard against wrong-phase actions', () => {

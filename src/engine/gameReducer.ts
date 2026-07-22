@@ -9,7 +9,13 @@ import {
   type RoundOutcome,
 } from './turnOrder';
 import { shuffle, drawCards } from './deck';
-import { INITIAL_HAND_SIZE, ROUND_REPLENISH_SIZE, STAGE_COUNT, STAGE_REWARDS } from './constants';
+import {
+  INITIAL_HAND_SIZE,
+  ROUND_REPLENISH_SIZE,
+  ENEMY_ROUND_REPLENISH_SIZE,
+  STAGE_COUNT,
+  STAGE_REWARDS,
+} from './constants';
 import { ENEMY_STAGES } from '../data/enemies';
 
 export interface PowerModifier {
@@ -23,6 +29,7 @@ export interface GameState {
   deck: DeckCard[];
   playerHand: DeckCard[];
   enemyHand: DeckCard[];
+  enemyDeck: DeckCard[];
   playerBoard: SideBoard;
   enemyBoard: SideBoard;
   consecutivePasses: number;
@@ -53,6 +60,7 @@ export const initialGameState: GameState = {
   deck: [],
   playerHand: [],
   enemyHand: [],
+  enemyDeck: [],
   playerBoard: { indoor: [], outdoor: [] },
   enemyBoard: { indoor: [], outdoor: [] },
   consecutivePasses: 0,
@@ -110,6 +118,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const shuffled = shuffle(action.deck);
       const { drawn, remaining } = drawCards(shuffled, INITIAL_HAND_SIZE);
       const stage = ENEMY_STAGES[0];
+      const enemyDraw = drawCards(shuffle(stage.deck), stage.initialHandSize);
       const roundStarter = determineFirstRoundOrder(
         averageSpeed(action.squad),
         averageSpeed(stage.deck.filter(isCatCard))
@@ -119,7 +128,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         squad: action.squad,
         deck: remaining,
         playerHand: drawn,
-        enemyHand: [...stage.deck],
+        enemyHand: enemyDraw.drawn,
+        enemyDeck: enemyDraw.remaining,
         roundStarter,
         activeSide: roundStarter,
         coins: action.startingCoins ?? 0,
@@ -275,10 +285,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         state.roundStarter
       );
       const { drawn, remaining } = drawCards(state.deck, ROUND_REPLENISH_SIZE);
+      const enemyReplenish = drawCards(state.enemyDeck, ENEMY_ROUND_REPLENISH_SIZE);
       return {
         ...state,
         deck: remaining,
         playerHand: [...state.playerHand, ...drawn],
+        enemyHand: [...state.enemyHand, ...enemyReplenish.drawn],
+        enemyDeck: enemyReplenish.remaining,
         playerBoard: emptyBoard(),
         enemyBoard: emptyBoard(),
         consecutivePasses: 0,
@@ -299,6 +312,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return { ...state, phase: 'RUN_COMPLETE' };
       }
       const stage = ENEMY_STAGES[nextStageIndex];
+      const enemyDraw = drawCards(shuffle(stage.deck), stage.initialHandSize);
       const roundStarter = determineFirstRoundOrder(
         averageSpeed(state.squad),
         averageSpeed(stage.deck.filter(isCatCard))
@@ -306,7 +320,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         currentStageIndex: nextStageIndex,
-        enemyHand: [...stage.deck],
+        enemyHand: enemyDraw.drawn,
+        enemyDeck: enemyDraw.remaining,
         roundsWonPlayer: 0,
         roundsWonEnemy: 0,
         roundsPlayed: 0,

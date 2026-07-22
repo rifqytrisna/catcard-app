@@ -76,7 +76,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 5,
     row: 'outdoor',
     rarity: 'uncommon',
-    description: "The Abyssinian is easy to care for, and a joy to have in your home. They're…",
+    description: 'The Abyssinian is easy to care for, and a joy to have in your home. They’re…',
   },
   {
     id: 'cat-british-shorthair',

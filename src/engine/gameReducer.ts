@@ -316,6 +316,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
       const stage = ENEMY_STAGES[nextStageIndex];
       const enemyDraw = drawCards(shuffle(stage.deck), stage.initialHandSize);
+      const playerDraw = drawCards(shuffle(state.fullDeck), INITIAL_HAND_SIZE);
       const roundStarter = determineFirstRoundOrder(
         averageSpeed(state.squad),
         averageSpeed(stage.deck.filter(isCatCard))
@@ -323,6 +324,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         currentStageIndex: nextStageIndex,
+        deck: playerDraw.remaining,
+        playerHand: playerDraw.drawn,
         enemyHand: enemyDraw.drawn,
         enemyDeck: enemyDraw.remaining,
         roundsWonPlayer: 0,

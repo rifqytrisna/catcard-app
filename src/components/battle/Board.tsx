@@ -10,6 +10,7 @@ interface BoardProps {
   targetRows?: boolean;
   onTargetCard?: (cardId: string) => void;
   onTargetRow?: (row: Row) => void;
+  powerModifierAmount?: number;
 }
 
 export function Board({
@@ -19,9 +20,10 @@ export function Board({
   targetRows = false,
   onTargetCard,
   onTargetRow,
+  powerModifierAmount = 0,
 }: BoardProps) {
   const allCards = [...board.indoor, ...board.outdoor];
-  const total = totalRowPower(allCards, allCards);
+  const total = totalRowPower(allCards, allCards) + powerModifierAmount;
 
   function renderCards(placedList: PlacedCard[]) {
     return placedList.map((placed) => (

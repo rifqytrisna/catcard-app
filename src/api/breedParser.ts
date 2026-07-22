@@ -9,9 +9,22 @@ export interface RawBreed {
   grooming: number;
   indoor: number;
   reference_image_id?: string;
+  description?: string;
 }
 
 const IMAGE_BASE_URL = 'https://cdn2.thecatapi.com/images';
+const MAX_DESCRIPTION_LENGTH = 80;
+
+export function truncateDescription(
+  description: string,
+  maxLength = MAX_DESCRIPTION_LENGTH
+): string {
+  if (description.length <= maxLength) return description;
+  const cut = description.slice(0, maxLength);
+  const lastSpace = cut.lastIndexOf(' ');
+  const trimmed = lastSpace > 0 ? cut.slice(0, lastSpace) : cut;
+  return `${trimmed}…`;
+}
 
 export function parseBreedToCard(breed: RawBreed): CatCard {
   const basePower = breed.energy_level + breed.intelligence;
@@ -25,5 +38,6 @@ export function parseBreedToCard(breed: RawBreed): CatCard {
     speed: breed.grooming,
     row,
     rarity: deriveRarity(basePower),
+    description: truncateDescription(breed.description ?? ''),
   };
 }

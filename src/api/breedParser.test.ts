@@ -45,3 +45,25 @@ describe('parseBreedToCard', () => {
     expect(card.breedId).toBe('beng');
   });
 });
+
+describe('parseBreedToCard description truncation', () => {
+  it('passes a short description through unchanged', () => {
+    const card = parseBreedToCard({ ...raw, description: 'A calm cat.' });
+    expect(card.description).toBe('A calm cat.');
+  });
+
+  it('truncates a long description at a word boundary and appends an ellipsis', () => {
+    const long =
+      'Bengals are a lot of fun to live with, but they are definitely not the cat for everyone.';
+    const card = parseBreedToCard({ ...raw, description: long });
+    expect(card.description).toBe(
+      'Bengals are a lot of fun to live with, but they are definitely not the cat for…'
+    );
+  });
+
+  it('defaults to an empty string when description is missing', () => {
+    const withoutDescription = { ...raw };
+    delete (withoutDescription as { description?: string }).description;
+    expect(parseBreedToCard(withoutDescription as RawBreed).description).toBe('');
+  });
+});

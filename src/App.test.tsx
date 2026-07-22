@@ -21,6 +21,7 @@ function makeRawBreeds(count: number): RawBreed[] {
     intelligence: 2,
     grooming: 10,
     indoor: i % 2,
+    reference_image_id: `test-image-${i}`,
   }));
 }
 

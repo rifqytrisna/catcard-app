@@ -5,6 +5,7 @@ import { usePlayerSave } from './hooks/usePlayerSave';
 import { DeckBuilder } from './components/squad/DeckBuilder';
 import { GachaScreen } from './components/gacha/GachaScreen';
 import { Board } from './components/battle/Board';
+import { EnemyHand } from './components/battle/EnemyHand';
 import { Hand } from './components/battle/Hand';
 import { RoundStatusBar } from './components/battle/RoundStatusBar';
 import { TargetingBanner } from './components/battle/TargetingBanner';
@@ -157,6 +158,7 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
           onCancel={() => setPendingSpecial(null)}
         />
       )}
+      <EnemyHand count={state.enemyHand.length} />
       <Board
         board={state.enemyBoard}
         label="Enemy"

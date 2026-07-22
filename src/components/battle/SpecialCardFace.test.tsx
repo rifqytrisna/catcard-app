@@ -32,6 +32,43 @@ describe('SpecialCardFace', () => {
     expect(screen.queryByText("Reduce a target enemy card's power by 3.")).not.toBeInTheDocument();
   });
 
+  it('gives the description a fixed minimum height so card heights stay consistent regardless of text length', () => {
+    render(<SpecialCardFace card={makeCard()} variant="full" />);
+    expect(screen.getByText("Reduce a target enemy card's power by 3.")).toHaveClass(
+      'min-h-[3rem]'
+    );
+  });
+
+  it.each([
+    ['special-cakar-maut', 'attack', '💢', '⚔️'],
+    ['special-cakar-ganda', 'attack', '🐾', '⚔️'],
+    ['special-gigitan-kilat', 'attack', '🦷', '⚔️'],
+    ['special-vitamin-super', 'heal', '💉', '💊'],
+    ['special-susu-hangat', 'heal', '🥛', '💊'],
+  ] as const)(
+    'overrides the icon for %s regardless of its %s type default',
+    (id, type, icon, typeDefault) => {
+      render(<SpecialCardFace card={makeCard({ id, type })} variant="full" />);
+      expect(screen.getByText(icon)).toBeInTheDocument();
+      expect(screen.queryByText(typeDefault)).not.toBeInTheDocument();
+    }
+  );
+
+  it('falls back to the type default icon for an attack card with no override', () => {
+    render(<SpecialCardFace card={makeCard({ id: 'special-some-other-attack' })} variant="full" />);
+    expect(screen.getByText('⚔️')).toBeInTheDocument();
+  });
+
+  it('falls back to the type default icon for a heal card with no override', () => {
+    render(
+      <SpecialCardFace
+        card={makeCard({ id: 'special-some-other-heal', type: 'heal' })}
+        variant="full"
+      />
+    );
+    expect(screen.getByText('💊')).toBeInTheDocument();
+  });
+
   it.each([
     ['attack', '⚔️', 'border-rose-400'],
     ['defend', '🛡️', 'border-sky-400'],

@@ -23,10 +23,44 @@ afterEach(() => {
 describe('useCatBreeds', () => {
   it('returns parsed cards from the API on success', async () => {
     vi.mocked(fetchBreeds).mockResolvedValue([
-      { id: 'beng', name: 'Bengal', energy_level: 5, intelligence: 4, grooming: 5, indoor: 0 },
+      {
+        id: 'beng',
+        name: 'Bengal',
+        energy_level: 5,
+        intelligence: 4,
+        grooming: 5,
+        indoor: 0,
+        reference_image_id: 'abc123',
+      },
     ]);
     const { result } = renderHook(() => useCatBreeds(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.[0].name).toBe('Bengal');
+  });
+
+  it('filters out breeds with no reference image', async () => {
+    vi.mocked(fetchBreeds).mockResolvedValue([
+      {
+        id: 'beng',
+        name: 'Bengal',
+        energy_level: 5,
+        intelligence: 4,
+        grooming: 5,
+        indoor: 0,
+        reference_image_id: 'abc123',
+      },
+      {
+        id: 'nopic',
+        name: 'No Picture Cat',
+        energy_level: 3,
+        intelligence: 3,
+        grooming: 3,
+        indoor: 1,
+      },
+    ]);
+    const { result } = renderHook(() => useCatBreeds(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toHaveLength(1);
     expect(result.current.data?.[0].name).toBe('Bengal');
   });
 

@@ -27,31 +27,33 @@ export function CatCardFace({ card, power, variant }: CatCardFaceProps) {
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-lg border-2 bg-slate-800 shadow-lg ${
+      className={`relative aspect-[2/3] overflow-hidden rounded-lg border-2 bg-slate-900 shadow-lg ${
         styles.border
       } ${styles.glow} ${isFull ? 'w-40' : 'w-24'}`}
     >
-      <div className={`relative w-full bg-slate-900 ${isFull ? 'h-24' : 'h-14'}`}>
-        {showImage ? (
-          <img
-            src={card.imageUrl}
-            alt={card.name}
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div
-            role="img"
-            aria-label="No image available"
-            className={`flex h-full w-full items-center justify-center ${
-              isFull ? 'text-4xl' : 'text-2xl'
-            }`}
-          >
-            🐾
-          </div>
-        )}
-      </div>
-      <div className={`flex flex-col items-center gap-1 text-center ${isFull ? 'p-2' : 'p-1'}`}>
+      {showImage ? (
+        <img
+          src={card.imageUrl}
+          alt={card.name}
+          onError={() => setImgFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <div
+          role="img"
+          aria-label="No image available"
+          className={`absolute inset-0 flex items-center justify-center ${
+            isFull ? 'text-4xl' : 'text-2xl'
+          }`}
+        >
+          🐾
+        </div>
+      )}
+      <div
+        className={`absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-gradient-to-t from-slate-900/95 via-slate-900/70 to-transparent text-center ${
+          isFull ? 'p-2 pt-6' : 'p-1 pt-4'
+        }`}
+      >
         <span
           className={`w-full truncate font-semibold text-white ${isFull ? 'text-sm' : 'text-xs'}`}
         >
@@ -62,8 +64,8 @@ export function CatCardFace({ card, power, variant }: CatCardFaceProps) {
             isFull ? 'text-xs' : 'text-[10px]'
           }`}
         >
-          <span title="Power">⚡ {power}</span>
-          <span title="Speed">💨 {card.speed}</span>
+          <span title="Power">💪🏻 {power}</span>
+          <span title="Speed">⚡ {card.speed}</span>
           <span title={card.row}>{ROW_ICON[card.row]}</span>
         </div>
       </div>

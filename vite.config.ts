@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico'],
+      includeAssets: ['favicon.ico', 'favicon.svg'],
       manifest: {
         name: 'CatCard: Roguelike Cat Battler',
         short_name: 'CatCard',

@@ -10,9 +10,9 @@ export function useCatBreeds() {
     queryFn: async () => {
       try {
         const raw = await fetchBreeds();
-        return raw.map(parseBreedToCard);
+        return raw.map(parseBreedToCard).filter((card) => card.imageUrl !== '');
       } catch {
-        return LOCAL_BREED_FIXTURE.map(parseBreedToCard);
+        return LOCAL_BREED_FIXTURE.map(parseBreedToCard).filter((card) => card.imageUrl !== '');
       }
     },
     staleTime: Infinity,

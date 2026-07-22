@@ -34,7 +34,7 @@ export function CardView({
       aria-pressed={ariaPressed}
       tabIndex={tabIndex}
       className={`rounded-lg bg-transparent p-0 text-left transition hover:-translate-y-1 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
-        highlighted ? 'ring-2 ring-amber-400' : ''
+        highlighted ? 'ring-2 ring-emerald-400' : ''
       }`}
     >
       {isCatCard(card) ? (

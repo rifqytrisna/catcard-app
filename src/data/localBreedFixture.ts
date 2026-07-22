@@ -10,7 +10,7 @@ export const LOCAL_BREED_FIXTURE: RawBreed[] = [
     indoor: 1,
     reference_image_id: 'O3btzLlsK',
     description:
-      "Persians are sweet, gentle cats that can be playful or quiet and laid-back. Great with families and children, they absolutely love to lounge around the house. While they don't mind a full house or active kids, they'll usually hide when they need some alone time.",
+      'Persians are sweet, gentle cats that can be playful or quiet and laid-back. Great with families and children, they absolutely love to lounge around the house. While they don’t mind a full house or active kids, they’ll usually hide when they need some alone time.',
   },
   {
     id: 'siam',
@@ -32,7 +32,7 @@ export const LOCAL_BREED_FIXTURE: RawBreed[] = [
     indoor: 0,
     reference_image_id: 'kkV9YRDMV',
     description:
-      "They are known for their size and luxurious long coat Maine Coons are considered a gentle giant. The good-natured and affable Maine Coon adapts well to many lifestyles and personalities. She likes being with people and has the habit of following them around, but isn't needy. Most Maine Coons love water and they can be quite good swimmers.",
+      'They are known for their size and luxurious long coat Maine Coons are considered a gentle giant. The good-natured and affable Maine Coon adapts well to many lifestyles and personalities. She likes being with people and has the habit of following them around, but isn’t needy. Most Maine Coons love water and they can be quite good swimmers.',
   },
   {
     id: 'sphy',
@@ -76,7 +76,7 @@ export const LOCAL_BREED_FIXTURE: RawBreed[] = [
     indoor: 0,
     reference_image_id: '0XYvRd7oD',
     description:
-      "The Abyssinian is easy to care for, and a joy to have in your home. They're affectionate cats and love both people and other animals.",
+      'The Abyssinian is easy to care for, and a joy to have in your home. They’re affectionate cats and love both people and other animals.',
   },
   {
     id: 'bsho',

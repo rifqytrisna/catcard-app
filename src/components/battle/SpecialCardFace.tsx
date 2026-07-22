@@ -11,7 +11,7 @@ const TYPE_STYLES: Record<SpecialCardType, { icon: string; border: string; bg: s
   discard: { icon: '🗑️', border: 'border-slate-400', bg: 'bg-slate-950' },
   rally: { icon: '🎏', border: 'border-indigo-400', bg: 'bg-indigo-950' },
   curse: { icon: '👹', border: 'border-violet-400', bg: 'bg-violet-950' },
-  cleanse: { icon: '✨', border: 'border-teal-400', bg: 'bg-teal-400' },
+  cleanse: { icon: '✨', border: 'border-teal-400', bg: 'bg-teal-950' },
   purge: { icon: '🔥', border: 'border-red-400', bg: 'bg-red-950' },
 };
 

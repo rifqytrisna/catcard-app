@@ -22,4 +22,10 @@ describe('LOCAL_BREED_FIXTURE', () => {
     const ids = new Set(LOCAL_BREED_FIXTURE.map((b) => b.id));
     expect(ids.size).toBe(10);
   });
+
+  it('gives every breed a non-empty description', () => {
+    for (const breed of LOCAL_BREED_FIXTURE) {
+      expect(breed.description).toBeTruthy();
+    }
+  });
 });

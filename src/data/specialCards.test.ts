@@ -3,23 +3,33 @@ import { SPECIAL_CARDS } from './specialCards';
 import type { SpecialCardType } from '../types/game';
 
 describe('SPECIAL_CARDS', () => {
-  it('has exactly 4 cards', () => {
-    expect(SPECIAL_CARDS).toHaveLength(4);
+  it('has exactly 19 cards', () => {
+    expect(SPECIAL_CARDS).toHaveLength(19);
   });
 
-  it('covers all 4 special card types exactly once', () => {
-    const types = SPECIAL_CARDS.map((c) => c.type).sort();
+  it('covers all 12 special card types at least once', () => {
+    const types = new Set(SPECIAL_CARDS.map((c) => c.type));
     const expected: SpecialCardType[] = [
       'attack',
-      'debuff',
       'defend',
       'heal',
-    ].sort() as SpecialCardType[];
-    expect(types).toEqual(expected);
+      'debuff',
+      'stun',
+      'draw',
+      'unshield',
+      'discard',
+      'rally',
+      'curse',
+      'cleanse',
+      'purge',
+    ];
+    for (const type of expected) {
+      expect(types.has(type)).toBe(true);
+    }
   });
 
   it('has unique ids', () => {
     const ids = new Set(SPECIAL_CARDS.map((c) => c.id));
-    expect(ids.size).toBe(4);
+    expect(ids.size).toBe(19);
   });
 });

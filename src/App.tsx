@@ -10,9 +10,25 @@ import { RoundStatusBar } from './components/battle/RoundStatusBar';
 import { TargetingBanner } from './components/battle/TargetingBanner';
 import { ENEMY_STAGES } from './data/enemies';
 import { SPECIAL_CARDS } from './data/specialCards';
-import { isCatCard, type CatCard, type Row, type SpecialCard } from './types/game';
+import {
+  isCatCard,
+  type CatCard,
+  type Row,
+  type SpecialCard,
+  type SpecialCardType,
+} from './types/game';
 
 const GACHA_PULL_COST = 50;
+
+const SELF_CAST_TYPES: ReadonlySet<SpecialCardType> = new Set([
+  'stun',
+  'draw',
+  'discard',
+  'rally',
+  'curse',
+  'cleanse',
+  'purge',
+]);
 
 export default function App() {
   const { data: catPool, isLoading } = useCatBreeds();
@@ -118,7 +134,8 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
   }
 
   const isTargeting = pendingSpecial !== null;
-  const targetingEnemyCard = pendingSpecial?.type === 'attack';
+  const targetingEnemyCard =
+    pendingSpecial?.type === 'attack' || pendingSpecial?.type === 'unshield';
   const targetingEnemyRow = pendingSpecial?.type === 'debuff';
   const targetingFriendlyCard =
     pendingSpecial?.type === 'heal' || pendingSpecial?.type === 'defend';
@@ -147,12 +164,14 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
         targetRows={targetingEnemyRow}
         onTargetCard={(targetCardId) => playPendingSpecial({ targetCardId })}
         onTargetRow={(targetRow) => playPendingSpecial({ targetRow })}
+        powerModifierAmount={state.enemyPowerModifier?.amount ?? 0}
       />
       <Board
         board={state.playerBoard}
         label="You"
         targetCards={targetingFriendlyCard}
         onTargetCard={(targetCardId) => playPendingSpecial({ targetCardId })}
+        powerModifierAmount={state.playerPowerModifier?.amount ?? 0}
       />
       <Hand
         cards={state.playerHand}
@@ -160,7 +179,7 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
         onPass={() => dispatch({ type: 'PASS', side: 'player' })}
         onForfeitRound={() => dispatch({ type: 'PASS', side: 'player', forfeitRound: true })}
         onPlayCard={(card) => {
-          if (isCatCard(card)) {
+          if (isCatCard(card) || SELF_CAST_TYPES.has(card.type)) {
             dispatch({ type: 'PLAY_CARD', side: 'player', card });
           } else {
             setPendingSpecial(card);

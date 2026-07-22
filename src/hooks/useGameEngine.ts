@@ -54,13 +54,28 @@ export function useGameEngine() {
       }
 
       const card = decision.card;
-      const action: GameAction = isCatCard(card)
-        ? { type: 'PLAY_CARD', side: 'enemy', card }
-        : card.type === 'attack'
-          ? { type: 'PLAY_CARD', side: 'enemy', card, targetCardId: pickAttackTarget(playerAll) }
-          : card.type === 'heal' || card.type === 'defend'
-            ? { type: 'PLAY_CARD', side: 'enemy', card, targetCardId: enemyAll[0]?.card.id }
-            : { type: 'PLAY_CARD', side: 'enemy', card, targetRow: pickWeakerPlayerRow(playerAll) };
+      let action: GameAction;
+      if (isCatCard(card)) {
+        action = { type: 'PLAY_CARD', side: 'enemy', card };
+      } else if (card.type === 'attack' || card.type === 'unshield') {
+        action = {
+          type: 'PLAY_CARD',
+          side: 'enemy',
+          card,
+          targetCardId: pickAttackTarget(playerAll),
+        };
+      } else if (card.type === 'heal' || card.type === 'defend') {
+        action = { type: 'PLAY_CARD', side: 'enemy', card, targetCardId: enemyAll[0]?.card.id };
+      } else if (card.type === 'debuff') {
+        action = {
+          type: 'PLAY_CARD',
+          side: 'enemy',
+          card,
+          targetRow: pickWeakerPlayerRow(playerAll),
+        };
+      } else {
+        action = { type: 'PLAY_CARD', side: 'enemy', card };
+      }
 
       dispatchWithEffects(action);
     }, AI_DELAY_MS);

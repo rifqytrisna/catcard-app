@@ -3,6 +3,7 @@ import { gameReducer, initialGameState, type GameState } from './gameReducer';
 import { MOCK_BREEDS } from '../data/mockBreeds';
 import { SPECIAL_CARDS } from '../data/specialCards';
 import { buildValidTestDeck, buildStarterSpecialCards } from '../test/deckFixtures';
+import { INITIAL_HAND_SIZE } from './constants';
 
 const squad = MOCK_BREEDS.slice(0, 3);
 const deck = buildValidTestDeck().deck;
@@ -11,18 +12,88 @@ function confirmedState(): GameState {
   return gameReducer(initialGameState, { type: 'CONFIRM_SQUAD', squad, deck });
 }
 
-// A deck sized at or below the hand size (squad + 1 copy of each special) so
-// every card is guaranteed to be drawn into the hand regardless of shuffle
-// order, ensuring squad cat cards are always present in playerHand.
+// Now that SPECIAL_CARDS has 19 members, `squad (3) + 1 copy of each special
+// (19) = 22` cards exceeds INITIAL_HAND_SIZE (10), so CONFIRM_SQUAD's random
+// shuffle-then-draw can no longer be relied on to land every squad cat card
+// in playerHand. Build the hand/deck split deterministically instead of
+// depending on the shuffle outcome, keeping the same hand/deck sizes (10/12)
+// so downstream deck-size assertions (e.g. the `draw` mechanic test) still
+// hold.
 function smallHandState(): GameState {
-  const smallDeck = [...squad, ...buildStarterSpecialCards(SPECIAL_CARDS, 1)];
+  const specialsForHand = buildStarterSpecialCards(SPECIAL_CARDS, 1);
+  const smallDeck = [...squad, ...specialsForHand];
   const state = gameReducer(initialGameState, {
     type: 'CONFIRM_SQUAD',
     squad,
     deck: smallDeck,
   });
-  return { ...state, phase: 'ROUND_PLAYER_TURN', activeSide: 'player' };
+  const specialsInHand = specialsForHand.slice(0, INITIAL_HAND_SIZE - squad.length);
+  const specialsInDeck = specialsForHand.slice(INITIAL_HAND_SIZE - squad.length);
+  return {
+    ...state,
+    playerHand: [...squad, ...specialsInHand],
+    deck: specialsInDeck,
+    phase: 'ROUND_PLAYER_TURN',
+    activeSide: 'player',
+  };
 }
+
+const stunCard = {
+  id: 'test-stun',
+  name: 'Test Stun',
+  type: 'stun' as const,
+  value: 0,
+  description: '',
+};
+const drawCard = {
+  id: 'test-draw',
+  name: 'Test Draw',
+  type: 'draw' as const,
+  value: 2,
+  description: '',
+};
+const discardCard = {
+  id: 'test-discard',
+  name: 'Test Discard',
+  type: 'discard' as const,
+  value: 1,
+  description: '',
+};
+const unshieldCard = {
+  id: 'test-unshield',
+  name: 'Test Unshield',
+  type: 'unshield' as const,
+  value: 0,
+  description: '',
+};
+const rallyCard = {
+  id: 'test-rally',
+  name: 'Test Rally',
+  type: 'rally' as const,
+  value: 4,
+  description: '',
+};
+const curseCard = {
+  id: 'test-curse',
+  name: 'Test Curse',
+  type: 'curse' as const,
+  value: 4,
+  description: '',
+};
+const cleanseCard = {
+  id: 'test-cleanse',
+  name: 'Test Cleanse',
+  type: 'cleanse' as const,
+  value: 0,
+  description: '',
+};
+const purgeCard = {
+  id: 'test-purge',
+  name: 'Test Purge',
+  type: 'purge' as const,
+  value: 0,
+  description: '',
+};
 
 describe('CONFIRM_SQUAD', () => {
   it('draws an initial hand and moves out of SQUAD_SELECT', () => {
@@ -153,6 +224,32 @@ describe('PASS round-end via consecutivePasses', () => {
     expect(state.phase).toBe('ROUND_PLAYER_TURN');
     expect(state.consecutivePasses).toBe(1);
   });
+
+  it('an active rally modifier can turn a round loss into a win', () => {
+    let state = smallHandState();
+    state = {
+      ...state,
+      playerBoard: {
+        indoor: [],
+        outdoor: [
+          // siamese: basePower 4, outdoor -> effective 6
+          { card: MOCK_BREEDS[1], row: 'outdoor', shielded: false, reduction: 0, boost: 0 },
+        ],
+      },
+      enemyBoard: {
+        indoor: [],
+        outdoor: [
+          // bengal: basePower 8, outdoor -> effective 10
+          { card: MOCK_BREEDS[4], row: 'outdoor', shielded: false, reduction: 0, boost: 0 },
+        ],
+      },
+      playerPowerModifier: { amount: 5, roundsRemaining: 2 },
+    };
+    state = gameReducer(state, { type: 'PASS', side: 'player' });
+    state = gameReducer(state, { type: 'PASS', side: 'enemy' });
+    expect(state.phase).toBe('ROUND_RESOLUTION');
+    expect(state.roundsWonPlayer).toBe(1);
+  });
 });
 
 describe('PASS with forfeitRound', () => {
@@ -182,6 +279,126 @@ describe('PASS with forfeitRound', () => {
 
     state = gameReducer(state, { type: 'PASS', side: 'enemy' });
     expect(state.playerForfeitedRound).toBe(true);
+  });
+});
+
+describe('stun', () => {
+  it('sets enemySkipNextTurn when played', () => {
+    const setup = smallHandState();
+    const next = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: stunCard });
+    expect(next.enemySkipNextTurn).toBe(true);
+  });
+
+  it('a plain pass while stunned consumes the flag without incrementing consecutivePasses or flipping the turn', () => {
+    const setup = smallHandState();
+    const stunned = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: stunCard });
+    const next = gameReducer(stunned, { type: 'PASS', side: 'player' });
+    expect(next.enemySkipNextTurn).toBe(false);
+    expect(next.consecutivePasses).toBe(stunned.consecutivePasses);
+    expect(next.activeSide).toBe('player');
+    expect(next.phase).toBe('ROUND_PLAYER_TURN');
+  });
+
+  it('a forfeit pass while stunned leaves the flag untouched', () => {
+    const setup = smallHandState();
+    const stunned = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: stunCard });
+    const next = gameReducer(stunned, { type: 'PASS', side: 'player', forfeitRound: true });
+    expect(next.enemySkipNextTurn).toBe(true);
+    expect(next.playerForfeitedRound).toBe(true);
+    expect(next.activeSide).toBe('enemy');
+  });
+});
+
+describe('draw', () => {
+  it('moves the requested number of cards from deck to hand', () => {
+    const setup = smallHandState();
+    const handSizeBefore = setup.playerHand.length;
+    const deckSizeBefore = setup.deck.length;
+    const next = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: drawCard });
+    // drawCard is a synthetic fixture never present in setup.playerHand (like
+    // the other mechanic-test fixtures), so playing it does not remove
+    // anything from the hand via the id filter -- only the drawn cards are
+    // added.
+    expect(next.playerHand.length).toBe(handSizeBefore + drawCard.value);
+    expect(next.deck.length).toBe(deckSizeBefore - drawCard.value);
+  });
+});
+
+describe('discard', () => {
+  it("removes exactly one card from the opponent's hand", () => {
+    const setup = smallHandState();
+    const enemyHandSizeBefore = setup.enemyHand.length;
+    const next = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: discardCard });
+    expect(next.enemyHand.length).toBe(enemyHandSizeBefore - 1);
+    expect(next.playerHand.some((c) => c.id === discardCard.id)).toBe(false);
+  });
+
+  it('is a no-op on the opponent hand when it is empty', () => {
+    const setup: GameState = { ...smallHandState(), enemyHand: [] };
+    const next = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: discardCard });
+    expect(next.enemyHand).toHaveLength(0);
+  });
+});
+
+describe('unshield', () => {
+  it("clears a target enemy card's shield", () => {
+    const setup: GameState = {
+      ...smallHandState(),
+      enemyBoard: {
+        indoor: [],
+        outdoor: [{ card: MOCK_BREEDS[4], row: 'outdoor', shielded: true, reduction: 0, boost: 0 }],
+      },
+    };
+    const next = gameReducer(setup, {
+      type: 'PLAY_CARD',
+      side: 'player',
+      card: unshieldCard,
+      targetCardId: MOCK_BREEDS[4].id,
+    });
+    expect(next.enemyBoard.outdoor[0].shielded).toBe(false);
+  });
+});
+
+describe('rally and curse', () => {
+  it('rally sets a 2-round power bonus on the acting side', () => {
+    const setup = smallHandState();
+    const next = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: rallyCard });
+    expect(next.playerPowerModifier).toEqual({ amount: rallyCard.value, roundsRemaining: 2 });
+    expect(next.enemyPowerModifier).toBeNull();
+  });
+
+  it('curse sets a 2-round power penalty on the opponent', () => {
+    const setup = smallHandState();
+    const next = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: curseCard });
+    expect(next.enemyPowerModifier).toEqual({ amount: -curseCard.value, roundsRemaining: 2 });
+    expect(next.playerPowerModifier).toBeNull();
+  });
+
+  it('a new rally overwrites an existing one on the same side (no stacking)', () => {
+    const setup = smallHandState();
+    const first = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: rallyCard });
+    const second = gameReducer(first, { type: 'PLAY_CARD', side: 'player', card: rallyCard });
+    expect(second.playerPowerModifier).toEqual({ amount: rallyCard.value, roundsRemaining: 2 });
+  });
+});
+
+describe('cleanse and purge', () => {
+  it("cleanse clears the acting side's own power modifier", () => {
+    const setup: GameState = {
+      ...smallHandState(),
+      playerPowerModifier: { amount: -3, roundsRemaining: 1 },
+    };
+    const next = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: cleanseCard });
+    expect(next.playerPowerModifier).toBeNull();
+  });
+
+  it("purge clears the opponent's power modifier", () => {
+    const setup: GameState = {
+      ...smallHandState(),
+      enemyPowerModifier: { amount: 5, roundsRemaining: 1 },
+    };
+    const next = gameReducer(setup, { type: 'PLAY_CARD', side: 'player', card: purgeCard });
+    expect(next.enemyPowerModifier).toBeNull();
   });
 });
 
@@ -223,16 +440,22 @@ describe('ACKNOWLEDGE_ROUND', () => {
     expect(next.coins).toBe(20);
   });
 
-  it('resets consecutivePasses and playerForfeitedRound for the next round', () => {
+  it('resets consecutivePasses/playerForfeitedRound/enemySkipNextTurn and decays power modifiers for the next round', () => {
     const state: GameState = {
       ...confirmedState(),
       consecutivePasses: 1,
       playerForfeitedRound: true,
+      enemySkipNextTurn: true,
+      playerPowerModifier: { amount: 4, roundsRemaining: 2 },
+      enemyPowerModifier: { amount: -4, roundsRemaining: 1 },
       lastRoundOutcome: 'tie',
     };
     const next = gameReducer(state, { type: 'ACKNOWLEDGE_ROUND' });
     expect(next.consecutivePasses).toBe(0);
     expect(next.playerForfeitedRound).toBe(false);
+    expect(next.enemySkipNextTurn).toBe(false);
+    expect(next.playerPowerModifier).toEqual({ amount: 4, roundsRemaining: 1 });
+    expect(next.enemyPowerModifier).toBeNull();
   });
 });
 
@@ -256,15 +479,21 @@ describe('ACKNOWLEDGE_STAGE', () => {
     expect(next.phase).toBe('RUN_COMPLETE');
   });
 
-  it('resets consecutivePasses and playerForfeitedRound for the next stage', () => {
+  it('resets consecutivePasses, playerForfeitedRound, enemySkipNextTurn, and power modifiers for the next stage', () => {
     const state: GameState = {
       ...confirmedState(),
       currentStageIndex: 0,
       consecutivePasses: 1,
       playerForfeitedRound: true,
+      enemySkipNextTurn: true,
+      playerPowerModifier: { amount: 4, roundsRemaining: 2 },
+      enemyPowerModifier: { amount: -4, roundsRemaining: 2 },
     };
     const next = gameReducer(state, { type: 'ACKNOWLEDGE_STAGE' });
     expect(next.consecutivePasses).toBe(0);
     expect(next.playerForfeitedRound).toBe(false);
+    expect(next.enemySkipNextTurn).toBe(false);
+    expect(next.playerPowerModifier).toBeNull();
+    expect(next.enemyPowerModifier).toBeNull();
   });
 });

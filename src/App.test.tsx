@@ -103,4 +103,26 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: /Cancel/i }));
     expect(screen.queryByText(/enemy card/i)).toBeNull();
   });
+
+  it('dispatches a self-cast special immediately without opening the targeting banner', async () => {
+    renderApp();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Confirm Deck/ })).toBeInTheDocument()
+    );
+
+    // Select 19 units + Tarik Napas (a self-cast "draw" special) = 20 cards.
+    const unitButtons = screen.getAllByRole('button', { name: /Test Breed/ });
+    for (let i = 0; i < 19; i++) await userEvent.click(unitButtons[i]);
+    await userEvent.click(screen.getByRole('button', { name: /Tarik Napas/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Confirm Deck/ }));
+
+    // Player moves first; hand contains Tarik Napas (deck reversed on shuffle).
+    await waitFor(() => expect(screen.getByText('You')).toBeInTheDocument());
+    await userEvent.click(screen.getByRole('button', { name: /Tarik Napas/ }));
+
+    // No targeting banner opens for a self-cast card.
+    expect(screen.queryByText(/no target/i)).toBeNull();
+    // The card was consumed from hand (dispatched immediately).
+    expect(screen.queryByRole('button', { name: /Tarik Napas/ })).toBeNull();
+  });
 });

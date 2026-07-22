@@ -55,4 +55,11 @@ describe('Board targeting', () => {
     render(<Board board={board} label="Enemy" targetCards onTargetCard={() => {}} />);
     expect(screen.getByRole('button', { name: /Indoor Cat/ })).not.toHaveAttribute('tabindex');
   });
+
+  it('adds powerModifierAmount to the displayed total', () => {
+    render(<Board board={board} label="Enemy" powerModifierAmount={5} />);
+    // Indoor Cat: basePower 4, indoor, alone -> 4. Outdoor Cat: basePower 4,
+    // outdoor, alone -> 4 + 2 = 6. Board total = 10, +5 modifier = 15.
+    expect(screen.getByText('Total: 15')).toBeInTheDocument();
+  });
 });

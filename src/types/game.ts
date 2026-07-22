@@ -12,7 +12,19 @@ export interface CatCard {
   rarity: Rarity;
 }
 
-export type SpecialCardType = 'attack' | 'defend' | 'heal' | 'debuff';
+export type SpecialCardType =
+  | 'attack'
+  | 'defend'
+  | 'heal'
+  | 'debuff'
+  | 'stun'
+  | 'draw'
+  | 'unshield'
+  | 'discard'
+  | 'rally'
+  | 'curse'
+  | 'cleanse'
+  | 'purge';
 
 export interface SpecialCard {
   id: string;

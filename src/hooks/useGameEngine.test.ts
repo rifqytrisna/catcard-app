@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useGameEngine } from './useGameEngine';
 import { SPECIAL_CARDS } from '../data/specialCards';
+import { MOCK_BREEDS } from '../data/mockBreeds';
 import { audioManager } from '../audio/audioManager';
 import { decideEnemyAction } from '../engine/enemyAI';
 import { buildValidTestDeck } from '../test/deckFixtures';
@@ -109,6 +110,52 @@ describe('useGameEngine', () => {
     // input, which (with no intervening play) resolves the round.
     act(() => vi.advanceTimersByTime(AI_DELAY_MS));
     expect(result.current.state.phase).toBe('ROUND_RESOLUTION');
+  });
+
+  it('lets the enemy play unshield with a targetCardId, removing a shield the old routing would have missed', () => {
+    const { result } = renderHook(() => useGameEngine());
+    // A single squad card with speed >= 2.25 (stage 1's enemy cat-card
+    // average) so the player deterministically moves first; a 2-card deck
+    // (well under the 10-card hand size) so both land in the opening hand
+    // regardless of shuffle order.
+    const squad = [MOCK_BREEDS[2]]; // Maine Coon, speed 3, outdoor
+    const defendSpecial = SPECIAL_CARDS.find((c) => c.id === 'special-lari-tidur')!;
+    const deck = [squad[0], defendSpecial];
+
+    act(() => result.current.dispatch({ type: 'CONFIRM_SQUAD', squad, deck }));
+    expect(result.current.state.phase).toBe('ROUND_PLAYER_TURN');
+
+    const catCard = result.current.state.playerHand.find((c) => 'row' in c)!;
+    act(() => result.current.dispatch({ type: 'PLAY_CARD', side: 'player', card: catCard }));
+    act(() =>
+      result.current.dispatch({
+        type: 'PLAY_CARD',
+        side: 'player',
+        card: defendSpecial,
+        targetCardId: catCard.id,
+      })
+    );
+    const row = (catCard as { row: 'indoor' | 'outdoor' }).row;
+    expect(
+      result.current.state.playerBoard[row].find((p) => p.card.id === catCard.id)?.shielded
+    ).toBe(true);
+
+    act(() => result.current.dispatch({ type: 'PASS', side: 'player' }));
+    expect(result.current.state.phase).toBe('ROUND_ENEMY_TURN');
+
+    const unshieldCard = {
+      id: 'test-enemy-unshield',
+      name: 'Test Unshield',
+      type: 'unshield' as const,
+      value: 0,
+      description: '',
+    };
+    vi.mocked(decideEnemyAction).mockReturnValueOnce({ action: 'play', card: unshieldCard });
+
+    act(() => vi.advanceTimersByTime(AI_DELAY_MS));
+    expect(
+      result.current.state.playerBoard[row].find((p) => p.card.id === catCard.id)?.shielded
+    ).toBe(false);
   });
 });
 

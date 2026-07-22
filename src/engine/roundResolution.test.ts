@@ -26,6 +26,19 @@ describe('resolveRound', () => {
     const enemyBoard = board([place(persian, 'indoor')]); // 5
     expect(resolveRound(playerBoard, enemyBoard)).toBe('tie');
   });
+
+  it('a positive player modifier can turn a loss into a win', () => {
+    const playerBoard = board([place(persian, 'indoor')]); // 5
+    const enemyBoard = board([place(bengal, 'outdoor')]); // 8 + 2 = 10
+    expect(resolveRound(playerBoard, enemyBoard)).toBe('enemy');
+    expect(resolveRound(playerBoard, enemyBoard, 6, 0)).toBe('player');
+  });
+
+  it('a negative enemy modifier can turn a loss into a win', () => {
+    const playerBoard = board([place(persian, 'indoor')]); // 5
+    const enemyBoard = board([place(bengal, 'outdoor')]); // 8 + 2 = 10
+    expect(resolveRound(playerBoard, enemyBoard, 0, -6)).toBe('player');
+  });
 });
 
 describe('resolveStage', () => {

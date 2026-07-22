@@ -2,11 +2,16 @@ import type { SideBoard } from './power';
 import { totalRowPower } from './power';
 import type { RoundOutcome } from './turnOrder';
 
-export function resolveRound(playerBoard: SideBoard, enemyBoard: SideBoard): RoundOutcome {
+export function resolveRound(
+  playerBoard: SideBoard,
+  enemyBoard: SideBoard,
+  playerModifierAmount = 0,
+  enemyModifierAmount = 0
+): RoundOutcome {
   const playerAll = [...playerBoard.indoor, ...playerBoard.outdoor];
   const enemyAll = [...enemyBoard.indoor, ...enemyBoard.outdoor];
-  const playerPower = totalRowPower(playerAll, playerAll);
-  const enemyPower = totalRowPower(enemyAll, enemyAll);
+  const playerPower = totalRowPower(playerAll, playerAll) + playerModifierAmount;
+  const enemyPower = totalRowPower(enemyAll, enemyAll) + enemyModifierAmount;
   if (playerPower > enemyPower) return 'player';
   if (enemyPower > playerPower) return 'enemy';
   return 'tie';

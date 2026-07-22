@@ -229,7 +229,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         action.side === 'player' && action.forfeitRound ? true : state.playerForfeitedRound;
 
       if (consecutivePasses >= 2) {
-        const outcome = resolveRound(state.playerBoard, state.enemyBoard);
+        const outcome = resolveRound(
+          state.playerBoard,
+          state.enemyBoard,
+          state.playerPowerModifier?.amount ?? 0,
+          state.enemyPowerModifier?.amount ?? 0
+        );
         return {
           ...state,
           consecutivePasses,

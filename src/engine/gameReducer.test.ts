@@ -224,6 +224,32 @@ describe('PASS round-end via consecutivePasses', () => {
     expect(state.phase).toBe('ROUND_PLAYER_TURN');
     expect(state.consecutivePasses).toBe(1);
   });
+
+  it('an active rally modifier can turn a round loss into a win', () => {
+    let state = smallHandState();
+    state = {
+      ...state,
+      playerBoard: {
+        indoor: [],
+        outdoor: [
+          // siamese: basePower 4, outdoor -> effective 6
+          { card: MOCK_BREEDS[1], row: 'outdoor', shielded: false, reduction: 0, boost: 0 },
+        ],
+      },
+      enemyBoard: {
+        indoor: [],
+        outdoor: [
+          // bengal: basePower 8, outdoor -> effective 10
+          { card: MOCK_BREEDS[4], row: 'outdoor', shielded: false, reduction: 0, boost: 0 },
+        ],
+      },
+      playerPowerModifier: { amount: 5, roundsRemaining: 2 },
+    };
+    state = gameReducer(state, { type: 'PASS', side: 'player' });
+    state = gameReducer(state, { type: 'PASS', side: 'enemy' });
+    expect(state.phase).toBe('ROUND_RESOLUTION');
+    expect(state.roundsWonPlayer).toBe(1);
+  });
 });
 
 describe('PASS with forfeitRound', () => {

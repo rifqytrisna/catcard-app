@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseBreedToCard, type RawBreed } from './breedParser';
+import { parseBreedToCard, truncateDescription, type RawBreed } from './breedParser';
 
 const raw: RawBreed = {
   id: 'beng',
@@ -65,5 +65,16 @@ describe('parseBreedToCard description truncation', () => {
     const withoutDescription = { ...raw };
     delete (withoutDescription as { description?: string }).description;
     expect(parseBreedToCard(withoutDescription as RawBreed).description).toBe('');
+  });
+
+  it('passes through a string of exactly 80 characters unchanged', () => {
+    const exact80 = 'a'.repeat(80);
+    expect(truncateDescription(exact80)).toBe(exact80);
+  });
+
+  it('truncates a string of exactly 81 characters', () => {
+    const exact81 = 'a'.repeat(81);
+    const result = truncateDescription(exact81);
+    expect(result).toBe('a'.repeat(80) + '…');
   });
 });

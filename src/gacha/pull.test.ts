@@ -11,6 +11,7 @@ const common: CatCard = {
   speed: 2,
   row: 'indoor',
   rarity: 'common',
+  description: 'An ordinary house cat.',
 };
 const legendary: CatCard = {
   id: 'l1',
@@ -21,6 +22,7 @@ const legendary: CatCard = {
   speed: 5,
   row: 'outdoor',
   rarity: 'legendary',
+  description: 'A rare and powerful breed.',
 };
 
 describe('pullRandomCard', () => {

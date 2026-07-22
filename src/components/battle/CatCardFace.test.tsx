@@ -13,6 +13,7 @@ function makeCard(overrides: Partial<CatCard> = {}): CatCard {
     speed: 3,
     row: 'indoor',
     rarity: 'common',
+    description: 'A calm, affectionate breed that loves to lounge in sunny spots.',
     ...overrides,
   };
 }
@@ -70,5 +71,29 @@ describe('CatCardFace', () => {
     fireEvent.error(img);
     expect(screen.queryByRole('img', { name: 'Persia' })).not.toBeInTheDocument();
     expect(screen.getByText('🐾')).toBeInTheDocument();
+  });
+});
+
+describe('CatCardFace description', () => {
+  it('renders the description on the full variant', () => {
+    render(
+      <CatCardFace
+        card={makeCard({ description: 'A calm, affectionate breed.' })}
+        power={5}
+        variant="full"
+      />
+    );
+    expect(screen.getByText('A calm, affectionate breed.')).toBeInTheDocument();
+  });
+
+  it('does not render the description on the compact variant', () => {
+    render(
+      <CatCardFace
+        card={makeCard({ description: 'A calm, affectionate breed.' })}
+        power={5}
+        variant="compact"
+      />
+    );
+    expect(screen.queryByText('A calm, affectionate breed.')).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseBreedToCard, type RawBreed } from './breedParser';
+import { parseBreedToCard, truncateDescription, type RawBreed } from './breedParser';
 
 const raw: RawBreed = {
   id: 'beng',
@@ -43,5 +43,38 @@ describe('parseBreedToCard', () => {
     const card = parseBreedToCard(raw);
     expect(card.id).toBe('cat-beng');
     expect(card.breedId).toBe('beng');
+  });
+});
+
+describe('parseBreedToCard description truncation', () => {
+  it('passes a short description through unchanged', () => {
+    const card = parseBreedToCard({ ...raw, description: 'A calm cat.' });
+    expect(card.description).toBe('A calm cat.');
+  });
+
+  it('truncates a long description at a word boundary and appends an ellipsis', () => {
+    const long =
+      'Bengals are a lot of fun to live with, but they are definitely not the cat for everyone.';
+    const card = parseBreedToCard({ ...raw, description: long });
+    expect(card.description).toBe(
+      'Bengals are a lot of fun to live with, but they are definitely not the cat for…'
+    );
+  });
+
+  it('defaults to an empty string when description is missing', () => {
+    const withoutDescription = { ...raw };
+    delete (withoutDescription as { description?: string }).description;
+    expect(parseBreedToCard(withoutDescription as RawBreed).description).toBe('');
+  });
+
+  it('passes through a string of exactly 80 characters unchanged', () => {
+    const exact80 = 'a'.repeat(80);
+    expect(truncateDescription(exact80)).toBe(exact80);
+  });
+
+  it('truncates a string of exactly 81 characters', () => {
+    const exact81 = 'a'.repeat(81);
+    const result = truncateDescription(exact81);
+    expect(result).toBe('a'.repeat(80) + '…');
   });
 });

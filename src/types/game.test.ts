@@ -12,6 +12,7 @@ describe('isCatCard', () => {
       speed: 3,
       row: 'indoor',
       rarity: 'common',
+      description: 'A calm, affectionate breed.',
     };
     expect(isCatCard(card)).toBe(true);
   });

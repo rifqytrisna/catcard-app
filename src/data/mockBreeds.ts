@@ -10,6 +10,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 2,
     row: 'indoor',
     rarity: 'uncommon',
+    description: 'Persians are sweet, gentle cats that can be playful or quiet and laid-back.…',
   },
   {
     id: 'cat-siamese',
@@ -20,6 +21,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 5,
     row: 'outdoor',
     rarity: 'common',
+    description: 'While Siamese cats are extremely fond of their people, they will follow you…',
   },
   {
     id: 'cat-maine-coon',
@@ -30,6 +32,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 3,
     row: 'outdoor',
     rarity: 'epic',
+    description: 'They are known for their size and luxurious long coat Maine Coons are…',
   },
   {
     id: 'cat-sphynx',
@@ -40,6 +43,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 4,
     row: 'indoor',
     rarity: 'uncommon',
+    description: 'The Sphynx is an intelligent, inquisitive, extremely friendly people-oriented…',
   },
   {
     id: 'cat-bengal',
@@ -50,6 +54,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 5,
     row: 'outdoor',
     rarity: 'legendary',
+    description: 'Bengals are a lot of fun to live with, but they are definitely not the cat for…',
   },
   {
     id: 'cat-ragdoll',
@@ -60,6 +65,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 2,
     row: 'indoor',
     rarity: 'common',
+    description: 'Ragdolls love their people, greeting them at the door, following them around…',
   },
   {
     id: 'cat-abyssinian',
@@ -70,6 +76,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 5,
     row: 'outdoor',
     rarity: 'uncommon',
+    description: 'The Abyssinian is easy to care for, and a joy to have in your home. They’re…',
   },
   {
     id: 'cat-british-shorthair',
@@ -80,6 +87,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 2,
     row: 'indoor',
     rarity: 'common',
+    description: 'The British Shorthair is a very pleasant cat to have as a companion, ans is…',
   },
   {
     id: 'cat-scottish-fold',
@@ -90,6 +98,7 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 3,
     row: 'indoor',
     rarity: 'uncommon',
+    description: 'The Scottish Fold is a sweet, charming breed. She is an easy cat to live with…',
   },
   {
     id: 'cat-savannah',
@@ -100,5 +109,6 @@ export const MOCK_BREEDS: CatCard[] = [
     speed: 5,
     row: 'outdoor',
     rarity: 'legendary',
+    description: 'Savannah is the feline version of a dog. Actively seeking social interaction,…',
   },
 ];

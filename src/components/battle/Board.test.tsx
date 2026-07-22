@@ -15,6 +15,7 @@ function unit(id: string, name: string, row: 'indoor' | 'outdoor'): PlacedCard {
     speed: 3,
     row,
     rarity: 'common',
+    description: 'A test cat.',
   };
   return { card, row, shielded: false, reduction: 0, boost: 0 };
 }

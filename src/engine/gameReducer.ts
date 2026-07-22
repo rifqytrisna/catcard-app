@@ -12,6 +12,11 @@ import { shuffle, drawCards } from './deck';
 import { INITIAL_HAND_SIZE, ROUND_REPLENISH_SIZE, STAGE_COUNT, STAGE_REWARDS } from './constants';
 import { ENEMY_STAGES } from '../data/enemies';
 
+export interface PowerModifier {
+  amount: number;
+  roundsRemaining: number;
+}
+
 export interface GameState {
   phase: GamePhase;
   squad: CatCard[];
@@ -22,6 +27,9 @@ export interface GameState {
   enemyBoard: SideBoard;
   consecutivePasses: number;
   playerForfeitedRound: boolean;
+  enemySkipNextTurn: boolean;
+  playerPowerModifier: PowerModifier | null;
+  enemyPowerModifier: PowerModifier | null;
   activeSide: Side;
   roundStarter: Side;
   roundsWonPlayer: number;
@@ -49,6 +57,9 @@ export const initialGameState: GameState = {
   enemyBoard: { indoor: [], outdoor: [] },
   consecutivePasses: 0,
   playerForfeitedRound: false,
+  enemySkipNextTurn: false,
+  playerPowerModifier: null,
+  enemyPowerModifier: null,
   activeSide: 'player',
   roundStarter: 'player',
   roundsWonPlayer: 0,
@@ -87,6 +98,12 @@ function emptyBoard(): SideBoard {
   return { indoor: [], outdoor: [] };
 }
 
+function decayModifier(modifier: PowerModifier | null): PowerModifier | null {
+  if (!modifier) return null;
+  const roundsRemaining = modifier.roundsRemaining - 1;
+  return roundsRemaining > 0 ? { ...modifier, roundsRemaining } : null;
+}
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'CONFIRM_SQUAD': {
@@ -120,11 +137,22 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const { side, card, targetCardId, targetRow } = action;
       const hand = side === 'player' ? state.playerHand : state.enemyHand;
+      const opponentHand = side === 'player' ? state.enemyHand : state.playerHand;
       const ownBoard = side === 'player' ? state.playerBoard : state.enemyBoard;
       const opponentBoard = side === 'player' ? state.enemyBoard : state.playerBoard;
+      const ownPowerModifier =
+        side === 'player' ? state.playerPowerModifier : state.enemyPowerModifier;
+      const opponentPowerModifier =
+        side === 'player' ? state.enemyPowerModifier : state.playerPowerModifier;
 
       let nextOwnBoard = ownBoard;
       let nextOpponentBoard = opponentBoard;
+      let nextOwnHand = hand.filter((c) => c.id !== card.id);
+      let nextOpponentHand = opponentHand;
+      let nextDeck = state.deck;
+      let nextOwnPowerModifier = ownPowerModifier;
+      let nextOpponentPowerModifier = opponentPowerModifier;
+      let nextEnemySkipNextTurn = state.enemySkipNextTurn;
 
       if (isCatCard(card)) {
         const placed: PlacedCard = { card, row: card.row, shielded: false, reduction: 0, boost: 0 };
@@ -146,16 +174,40 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           ...p,
           reduction: p.reduction + card.value,
         }));
+      } else if (card.type === 'unshield' && targetCardId) {
+        nextOpponentBoard = applyToTarget(opponentBoard, targetCardId, (p) => ({
+          ...p,
+          shielded: false,
+        }));
+      } else if (card.type === 'draw') {
+        const { drawn, remaining } = drawCards(state.deck, card.value);
+        nextDeck = remaining;
+        nextOwnHand = [...nextOwnHand, ...drawn];
+      } else if (card.type === 'discard' && opponentHand.length > 0) {
+        const randomIndex = Math.floor(Math.random() * opponentHand.length);
+        nextOpponentHand = opponentHand.filter((_, i) => i !== randomIndex);
+      } else if (card.type === 'stun') {
+        nextEnemySkipNextTurn = true;
+      } else if (card.type === 'rally') {
+        nextOwnPowerModifier = { amount: card.value, roundsRemaining: 2 };
+      } else if (card.type === 'curse') {
+        nextOpponentPowerModifier = { amount: -card.value, roundsRemaining: 2 };
+      } else if (card.type === 'cleanse') {
+        nextOwnPowerModifier = null;
+      } else if (card.type === 'purge') {
+        nextOpponentPowerModifier = null;
       }
-
-      const nextHand = hand.filter((c) => c.id !== card.id);
 
       return {
         ...state,
-        playerHand: side === 'player' ? nextHand : state.playerHand,
-        enemyHand: side === 'enemy' ? nextHand : state.enemyHand,
+        playerHand: side === 'player' ? nextOwnHand : nextOpponentHand,
+        enemyHand: side === 'enemy' ? nextOwnHand : nextOpponentHand,
         playerBoard: side === 'player' ? nextOwnBoard : nextOpponentBoard,
         enemyBoard: side === 'enemy' ? nextOwnBoard : nextOpponentBoard,
+        deck: nextDeck,
+        playerPowerModifier: side === 'player' ? nextOwnPowerModifier : nextOpponentPowerModifier,
+        enemyPowerModifier: side === 'enemy' ? nextOwnPowerModifier : nextOpponentPowerModifier,
+        enemySkipNextTurn: nextEnemySkipNextTurn,
         consecutivePasses: 0,
       };
     }
@@ -166,6 +218,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
       if (action.side !== state.activeSide) {
         return state;
+      }
+
+      if (action.side === 'player' && !action.forfeitRound && state.enemySkipNextTurn) {
+        return { ...state, enemySkipNextTurn: false };
       }
 
       const consecutivePasses = state.consecutivePasses + 1;
@@ -222,6 +278,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         enemyBoard: emptyBoard(),
         consecutivePasses: 0,
         playerForfeitedRound: false,
+        enemySkipNextTurn: false,
+        playerPowerModifier: decayModifier(state.playerPowerModifier),
+        enemyPowerModifier: decayModifier(state.enemyPowerModifier),
         roundStarter: nextRoundStarter,
         activeSide: nextRoundStarter,
         phase: nextRoundStarter === 'player' ? 'ROUND_PLAYER_TURN' : 'ROUND_ENEMY_TURN',
@@ -252,6 +311,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         enemyBoard: emptyBoard(),
         consecutivePasses: 0,
         playerForfeitedRound: false,
+        enemySkipNextTurn: false,
+        playerPowerModifier: null,
+        enemyPowerModifier: null,
         phase: roundStarter === 'player' ? 'ROUND_PLAYER_TURN' : 'ROUND_ENEMY_TURN',
       };
     }

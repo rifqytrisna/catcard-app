@@ -6,5 +6,6 @@ export const MAX_DECK_SIZE = 30;
 export const MAX_SPECIAL_CARDS = 10;
 export const INITIAL_HAND_SIZE = 10;
 export const ROUND_REPLENISH_SIZE = 2;
+export const ENEMY_ROUND_REPLENISH_SIZE = 2;
 export const STAGE_COUNT = 3;
 export const STAGE_REWARDS = [20, 35, 60];

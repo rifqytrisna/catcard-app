@@ -59,6 +59,7 @@ export interface EnemyMechanic {
 export interface EnemyStage {
   id: string;
   name: string;
+  initialHandSize: number;
   deck: DeckCard[];
   mechanic: EnemyMechanic;
 }

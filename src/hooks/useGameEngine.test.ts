@@ -114,11 +114,13 @@ describe('useGameEngine', () => {
 
   it('lets the enemy play unshield with a targetCardId, removing a shield the old routing would have missed', () => {
     const { result } = renderHook(() => useGameEngine());
-    // A single squad card with speed >= 2.25 (stage 1's enemy cat-card
-    // average) so the player deterministically moves first; a 2-card deck
-    // (well under the 10-card hand size) so both land in the opening hand
-    // regardless of shuffle order.
-    const squad = [MOCK_BREEDS[2]]; // Maine Coon, speed 3, outdoor
+    // A single squad card with speed >= ~3.17 (stage 1's enemy cat-card
+    // average: ragdoll/britishShorthair/scottishFold/persian/siamese/
+    // abyssinian at speeds 2/2/3/2/5/5, averaging 19/6) so the player
+    // deterministically moves first; a 2-card deck (well under the 8-card
+    // hand size) so both land in the opening hand regardless of shuffle
+    // order.
+    const squad = [MOCK_BREEDS[3]]; // Sphynx, speed 4, indoor
     const defendSpecial = SPECIAL_CARDS.find((c) => c.id === 'special-lari-tidur')!;
     const deck = [squad[0], defendSpecial];
 

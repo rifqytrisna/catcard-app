@@ -94,6 +94,13 @@ const purgeCard = {
   value: 0,
   description: '',
 };
+const cakarMautFixture = {
+  id: 'test-cakar-maut',
+  name: 'Test Cakar Maut',
+  type: 'attack' as const,
+  value: 3,
+  description: '',
+};
 
 describe('CONFIRM_SQUAD', () => {
   it('draws an initial hand and moves out of SQUAD_SELECT', () => {
@@ -495,5 +502,41 @@ describe('ACKNOWLEDGE_STAGE', () => {
     expect(next.enemySkipNextTurn).toBe(false);
     expect(next.playerPowerModifier).toBeNull();
     expect(next.enemyPowerModifier).toBeNull();
+  });
+});
+
+describe('enemy deck reserve and replenishment', () => {
+  it("draws stage 1's initial hand size into enemyHand and keeps the rest as enemyDeck", () => {
+    const state = confirmedState();
+    expect(state.enemyHand).toHaveLength(8);
+    expect(state.enemyDeck).toHaveLength(4);
+  });
+
+  it('grows enemyHand by ENEMY_ROUND_REPLENISH_SIZE from enemyDeck on ACKNOWLEDGE_ROUND', () => {
+    const state: GameState = { ...confirmedState(), lastRoundOutcome: 'tie' };
+    const enemyHandSizeBefore = state.enemyHand.length;
+    const enemyDeckSizeBefore = state.enemyDeck.length;
+    const next = gameReducer(state, { type: 'ACKNOWLEDGE_ROUND' });
+    expect(next.enemyHand.length).toBe(enemyHandSizeBefore + 2);
+    expect(next.enemyDeck.length).toBe(enemyDeckSizeBefore - 2);
+  });
+
+  it('does not overdraw when enemyDeck has fewer cards than the replenish size', () => {
+    const state: GameState = {
+      ...confirmedState(),
+      lastRoundOutcome: 'tie',
+      enemyDeck: [cakarMautFixture],
+    };
+    const enemyHandSizeBefore = state.enemyHand.length;
+    const next = gameReducer(state, { type: 'ACKNOWLEDGE_ROUND' });
+    expect(next.enemyDeck).toHaveLength(0);
+    expect(next.enemyHand.length).toBe(enemyHandSizeBefore + 1);
+  });
+
+  it("resets enemyHand/enemyDeck to the next stage's sizes on ACKNOWLEDGE_STAGE", () => {
+    const state: GameState = { ...confirmedState(), currentStageIndex: 0 };
+    const next = gameReducer(state, { type: 'ACKNOWLEDGE_STAGE' });
+    expect(next.enemyHand).toHaveLength(10);
+    expect(next.enemyDeck).toHaveLength(4);
   });
 });

@@ -124,6 +124,11 @@ describe('CONFIRM_SQUAD', () => {
     const state = confirmedState();
     expect(state.coins).toBe(0);
   });
+
+  it('stores the full built deck in fullDeck', () => {
+    const state = confirmedState();
+    expect(state.fullDeck).toEqual(deck);
+  });
 });
 
 describe('PLAY_CARD with a cat card', () => {

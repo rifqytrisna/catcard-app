@@ -27,6 +27,7 @@ export interface GameState {
   phase: GamePhase;
   squad: CatCard[];
   deck: DeckCard[];
+  fullDeck: DeckCard[];
   playerHand: DeckCard[];
   enemyHand: DeckCard[];
   enemyDeck: DeckCard[];
@@ -58,6 +59,7 @@ export const initialGameState: GameState = {
   phase: 'SQUAD_SELECT',
   squad: [],
   deck: [],
+  fullDeck: [],
   playerHand: [],
   enemyHand: [],
   enemyDeck: [],
@@ -127,6 +129,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...initialGameState,
         squad: action.squad,
         deck: remaining,
+        fullDeck: action.deck,
         playerHand: drawn,
         enemyHand: enemyDraw.drawn,
         enemyDeck: enemyDraw.remaining,

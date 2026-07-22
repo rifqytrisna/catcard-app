@@ -50,6 +50,36 @@ export function CatCardFace({ card, power, variant }: CatCardFaceProps) {
         </div>
       )}
       <div
+        className={`absolute inset-y-0 left-0 flex flex-col items-center justify-start ${
+          isFull ? 'gap-1.5 p-1.5' : 'gap-1 p-1'
+        }`}
+      >
+        <span
+          title="Power"
+          className={`flex items-center justify-center rounded-full border border-white/40 bg-slate-900/90 font-bold text-white ${
+            isFull ? 'h-7 w-7 text-sm' : 'h-[18px] w-[18px] text-[9px]'
+          }`}
+        >
+          {power}
+        </span>
+        <span
+          title={card.row}
+          className={`flex items-center justify-center rounded-full border border-white/30 bg-slate-900/80 ${
+            isFull ? 'h-6 w-6 text-sm' : 'h-4 w-4 text-[9px]'
+          }`}
+        >
+          {ROW_ICON[card.row]}
+        </span>
+        <span
+          title="Speed"
+          className={`flex items-center justify-center rounded-full border border-white/30 bg-slate-900/80 text-slate-200 ${
+            isFull ? 'h-6 w-6 text-[10px]' : 'h-4 w-4 text-[8px]'
+          }`}
+        >
+          ⚡{card.speed}
+        </span>
+      </div>
+      <div
         className={`absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-gradient-to-t from-slate-900/95 via-slate-900/70 to-transparent text-center ${
           isFull ? 'p-2 pt-6' : 'p-1 pt-4'
         }`}
@@ -59,15 +89,11 @@ export function CatCardFace({ card, power, variant }: CatCardFaceProps) {
         >
           {card.name}
         </span>
-        <div
-          className={`flex items-center justify-center gap-2 text-slate-200 ${
-            isFull ? 'text-xs' : 'text-[10px]'
-          }`}
-        >
-          <span title="Power">💪🏻 {power}</span>
-          <span title="Speed">⚡ {card.speed}</span>
-          <span title={card.row}>{ROW_ICON[card.row]}</span>
-        </div>
+        {isFull ? (
+          <p className="line-clamp-2 w-full text-[10px] italic leading-tight text-slate-300">
+            {card.description}
+          </p>
+        ) : null}
       </div>
     </div>
   );

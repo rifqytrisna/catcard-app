@@ -124,6 +124,11 @@ describe('CONFIRM_SQUAD', () => {
     const state = confirmedState();
     expect(state.coins).toBe(0);
   });
+
+  it('stores the full built deck in fullDeck', () => {
+    const state = confirmedState();
+    expect(state.fullDeck).toEqual(deck);
+  });
 });
 
 describe('PLAY_CARD with a cat card', () => {
@@ -502,6 +507,18 @@ describe('ACKNOWLEDGE_STAGE', () => {
     expect(next.enemySkipNextTurn).toBe(false);
     expect(next.playerPowerModifier).toBeNull();
     expect(next.enemyPowerModifier).toBeNull();
+  });
+
+  it('resets playerHand and deck to a fresh draw from fullDeck, even if the previous stage emptied them', () => {
+    const state: GameState = {
+      ...confirmedState(),
+      currentStageIndex: 0,
+      deck: [],
+      playerHand: [],
+    };
+    const next = gameReducer(state, { type: 'ACKNOWLEDGE_STAGE' });
+    expect(next.playerHand).toHaveLength(INITIAL_HAND_SIZE);
+    expect(next.deck).toHaveLength(next.fullDeck.length - INITIAL_HAND_SIZE);
   });
 });
 

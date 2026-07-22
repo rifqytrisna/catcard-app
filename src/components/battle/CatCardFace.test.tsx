@@ -1,0 +1,74 @@
+import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { CatCardFace } from './CatCardFace';
+import type { CatCard } from '../../types/game';
+
+function makeCard(overrides: Partial<CatCard> = {}): CatCard {
+  return {
+    id: 'cat-1',
+    breedId: 'breed-1',
+    name: 'Persia',
+    imageUrl: 'https://cdn2.thecatapi.com/images/abc.jpg',
+    basePower: 5,
+    speed: 3,
+    row: 'indoor',
+    rarity: 'common',
+    ...overrides,
+  };
+}
+
+describe('CatCardFace', () => {
+  it('renders the card name, power, speed, and indoor row icon', () => {
+    render(<CatCardFace card={makeCard()} power={7} variant="full" />);
+    expect(screen.getByText('Persia')).toBeInTheDocument();
+    expect(screen.getByText(/7/)).toBeInTheDocument();
+    expect(screen.getByText(/3/)).toBeInTheDocument();
+    expect(screen.getByText('🏠')).toBeInTheDocument();
+  });
+
+  it('renders the outdoor row icon for an outdoor card', () => {
+    render(<CatCardFace card={makeCard({ row: 'outdoor' })} power={5} variant="full" />);
+    expect(screen.getByText('🌳')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['common', 'border-slate-500'],
+    ['uncommon', 'border-sky-400'],
+    ['epic', 'border-fuchsia-400'],
+    ['legendary', 'border-amber-400'],
+  ] as const)('applies the %s rarity border color', (rarity, expectedClass) => {
+    const { container } = render(
+      <CatCardFace card={makeCard({ rarity })} power={5} variant="full" />
+    );
+    expect(container.firstChild).toHaveClass(expectedClass);
+  });
+
+  it('renders a full variant wider than a compact variant', () => {
+    const { container: full } = render(<CatCardFace card={makeCard()} power={5} variant="full" />);
+    const { container: compact } = render(
+      <CatCardFace card={makeCard()} power={5} variant="compact" />
+    );
+    expect(full.firstChild).toHaveClass('w-40');
+    expect(compact.firstChild).toHaveClass('w-24');
+  });
+
+  it('renders the breed image with the card name as alt text', () => {
+    render(<CatCardFace card={makeCard()} power={5} variant="full" />);
+    const img = screen.getByRole('img', { name: 'Persia' }) as HTMLImageElement;
+    expect(img.src).toBe('https://cdn2.thecatapi.com/images/abc.jpg');
+  });
+
+  it('renders a paw fallback when imageUrl is empty', () => {
+    render(<CatCardFace card={makeCard({ imageUrl: '' })} power={5} variant="full" />);
+    expect(screen.queryByRole('img', { name: 'Persia' })).not.toBeInTheDocument();
+    expect(screen.getByText('🐾')).toBeInTheDocument();
+  });
+
+  it('swaps to the paw fallback when the image fails to load', () => {
+    render(<CatCardFace card={makeCard()} power={5} variant="full" />);
+    const img = screen.getByRole('img', { name: 'Persia' });
+    fireEvent.error(img);
+    expect(screen.queryByRole('img', { name: 'Persia' })).not.toBeInTheDocument();
+    expect(screen.getByText('🐾')).toBeInTheDocument();
+  });
+});

@@ -11,6 +11,7 @@ const pulled: CatCard = {
   speed: 5,
   row: 'outdoor',
   rarity: 'legendary',
+  description: 'An active, intelligent breed that demands a lot of interaction.',
 };
 
 describe('addPulledCard', () => {

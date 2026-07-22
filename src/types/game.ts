@@ -10,6 +10,7 @@ export interface CatCard {
   speed: number;
   row: Row;
   rarity: Rarity;
+  description: string;
 }
 
 export type SpecialCardType =

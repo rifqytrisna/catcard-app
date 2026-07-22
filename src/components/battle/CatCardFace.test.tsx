@@ -13,6 +13,7 @@ function makeCard(overrides: Partial<CatCard> = {}): CatCard {
     speed: 3,
     row: 'indoor',
     rarity: 'common',
+    description: 'A calm, affectionate breed that loves to lounge in sunny spots.',
     ...overrides,
   };
 }

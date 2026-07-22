@@ -22,4 +22,10 @@ describe('MOCK_BREEDS', () => {
       expect(card.speed).toBeGreaterThan(0);
     }
   });
+
+  it('gives every card a non-empty description', () => {
+    for (const card of MOCK_BREEDS) {
+      expect(card.description).toBeTruthy();
+    }
+  });
 });

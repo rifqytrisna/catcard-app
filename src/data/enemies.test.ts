@@ -22,4 +22,15 @@ describe('ENEMY_STAGES', () => {
     expect(ENEMY_STAGES[1].mechanic.id).toBe('stacking-drain');
     expect(ENEMY_STAGES[2].mechanic.id).toBe('row-wipe-ultimate');
   });
+
+  it('gives stage 2 and 3 access to Wabah Penyakit, and stage 3 also to Semangat Tim', () => {
+    const stage1Ids = ENEMY_STAGES[0].deck.map((c) => c.id);
+    const stage2Ids = ENEMY_STAGES[1].deck.map((c) => c.id);
+    const stage3Ids = ENEMY_STAGES[2].deck.map((c) => c.id);
+    expect(stage2Ids).toContain('special-wabah-penyakit');
+    expect(stage3Ids).toContain('special-wabah-penyakit');
+    expect(stage3Ids).toContain('special-semangat-tim');
+    expect(stage1Ids).not.toContain('special-wabah-penyakit');
+    expect(stage1Ids).not.toContain('special-semangat-tim');
+  });
 });

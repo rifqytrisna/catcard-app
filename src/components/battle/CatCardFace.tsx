@@ -78,6 +78,16 @@ export function CatCardFace({ card, power, variant }: CatCardFaceProps) {
         >
           ⚡{card.speed}
         </span>
+        {card.fusionLevel ? (
+          <span
+            title={`Fusion level ${card.fusionLevel}`}
+            className={`flex items-center justify-center rounded-full border border-amber-300/60 bg-amber-500/20 font-bold text-amber-300 ${
+              isFull ? 'h-6 w-6 text-[10px]' : 'h-4 w-4 text-[8px]'
+            }`}
+          >
+            ✦{card.fusionLevel}
+          </span>
+        ) : null}
       </div>
       <div
         className={`absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-gradient-to-t from-slate-900/95 via-slate-900/70 to-transparent text-center ${

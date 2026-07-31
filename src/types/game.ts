@@ -11,6 +11,7 @@ export interface CatCard {
   row: Row;
   rarity: Rarity;
   description: string;
+  fusionLevel?: number;
 }
 
 export type SpecialCardType =

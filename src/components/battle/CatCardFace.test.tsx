@@ -97,3 +97,15 @@ describe('CatCardFace description', () => {
     expect(screen.queryByText('A calm, affectionate breed.')).not.toBeInTheDocument();
   });
 });
+
+describe('CatCardFace fusion badge', () => {
+  it('renders a fusion badge when fusionLevel is set', () => {
+    render(<CatCardFace card={makeCard({ fusionLevel: 3 })} power={8} variant="full" />);
+    expect(screen.getByText('✦3')).toBeInTheDocument();
+  });
+
+  it('does not render a fusion badge when fusionLevel is absent', () => {
+    render(<CatCardFace card={makeCard()} power={5} variant="full" />);
+    expect(screen.queryByText(/✦/)).not.toBeInTheDocument();
+  });
+});

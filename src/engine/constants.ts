@@ -1,6 +1,8 @@
 export const OUTDOOR_POWER_BONUS = 2;
 export const INDOOR_RESIST_FACTOR = 0.5;
 export const MAX_TIGHT_BOND_COPIES = 3;
+export const FUSION_POWER_PER_LEVEL = 1;
+export const MAX_FUSION_LEVEL = 5;
 export const MIN_DECK_SIZE = 20;
 export const MAX_DECK_SIZE = 30;
 export const MAX_SPECIAL_CARDS = 10;

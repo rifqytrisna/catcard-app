@@ -4,9 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { fetchBreeds } from './api/catApi';
+import { audioManager } from './audio/audioManager';
 import type { RawBreed } from './api/breedParser';
 
 vi.mock('./api/catApi', () => ({ fetchBreeds: vi.fn() }));
+
+vi.mock('./audio/audioManager', () => ({
+  audioManager: { preload: vi.fn().mockResolvedValue(undefined), play: vi.fn(), setMuted: vi.fn() },
+}));
 
 vi.mock('./engine/deck', async (importActual) => {
   const actual = await importActual<typeof import('./engine/deck')>();
@@ -37,6 +42,7 @@ function renderApp() {
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(fetchBreeds).mockResolvedValue(makeRawBreeds(22));
+  vi.mocked(audioManager.preload).mockClear();
 });
 
 describe('App', () => {
@@ -57,6 +63,45 @@ describe('App', () => {
     // Battle view renders both board labels.
     expect(screen.getByText('You')).toBeInTheDocument();
     expect(screen.getByText('Enemy')).toBeInTheDocument();
+  });
+
+  it('preloads audio SFX on confirming the deck', async () => {
+    renderApp();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Confirm Deck/ })).toBeInTheDocument()
+    );
+    const unitButtons = screen.getAllByRole('button', { name: /Test Breed/ });
+    for (let i = 0; i < 20; i++) await userEvent.click(unitButtons[i]);
+
+    expect(audioManager.preload).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: /Confirm Deck/ }));
+    expect(audioManager.preload).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not start the battle until sfx preload resolves, so no sound is silently dropped', async () => {
+    // Regression test: preload() used to be fire-and-forget, so the battle
+    // could start (and the player could act) before sfx buffers were ready,
+    // silently dropping the first sound(s). Confirm now awaits preload.
+    let resolvePreload!: () => void;
+    vi.mocked(audioManager.preload).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolvePreload = () => resolve(undefined);
+      })
+    );
+
+    renderApp();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Confirm Deck/ })).toBeInTheDocument()
+    );
+    const unitButtons = screen.getAllByRole('button', { name: /Test Breed/ });
+    for (let i = 0; i < 20; i++) await userEvent.click(unitButtons[i]);
+    await userEvent.click(screen.getByRole('button', { name: /Confirm Deck/ }));
+
+    // Still on DeckBuilder: preload hasn't resolved yet.
+    expect(screen.queryByText('You')).toBeNull();
+
+    resolvePreload();
+    await waitFor(() => expect(screen.getByText('You')).toBeInTheDocument());
   });
 
   it('persists the confirmed deck to LocalStorage', async () => {

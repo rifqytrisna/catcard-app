@@ -25,6 +25,7 @@ export function CardView({
   variant = 'compact',
 }: CardViewProps) {
   const power = isCatCard(card) ? (powerOverride ?? card.basePower) : card.value;
+  const isCat = isCatCard(card);
 
   return (
     <button
@@ -34,11 +35,11 @@ export function CardView({
       aria-pressed={ariaPressed}
       tabIndex={tabIndex}
       className={`rounded-lg bg-transparent p-0 text-left transition hover:-translate-y-1 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
-        highlighted ? 'ring-2 ring-emerald-400' : ''
+        highlighted && !isCat ? 'ring-2 ring-emerald-400' : ''
       }`}
     >
-      {isCatCard(card) ? (
-        <CatCardFace card={card} power={power} variant={variant} />
+      {isCat ? (
+        <CatCardFace card={card} power={power} variant={variant} selected={highlighted} />
       ) : (
         <SpecialCardFace card={card} variant={variant} />
       )}

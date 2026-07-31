@@ -33,4 +33,44 @@ describe('usePlayerSave', () => {
     act(() => result.current.addPulledCardToOwned(MOCK_BREEDS[6]));
     expect(result.current.save.ownedCards.length).toBe(before + 1);
   });
+
+  it('addPulledCardToOwned returns the pull result', () => {
+    const { result } = renderHook(() => usePlayerSave(MOCK_BREEDS.slice(0, 5), SPECIAL_CARDS));
+    let pullResult;
+    act(() => {
+      pullResult = result.current.addPulledCardToOwned(MOCK_BREEDS[6]);
+    });
+    expect(pullResult).toMatchObject({ wasDuplicate: false, fused: false, capped: false });
+  });
+
+  it('fuses and boosts basePower once a breed is pulled past the Tight Bond cap', () => {
+    const { result } = renderHook(() => usePlayerSave(MOCK_BREEDS.slice(0, 5), SPECIAL_CARDS));
+    const breed = MOCK_BREEDS[0];
+
+    // Fresh save already owns 1 copy of breed; pull 2 more to reach the cap of 3.
+    // Each pull runs in its own act() to mirror real usage (one pull per click,
+    // with a re-render in between) — addPulledCardToOwned reads the current-render
+    // `rawSave` closure, so back-to-back calls within a single act() (no render in
+    // between) would both compute off the same stale snapshot.
+    act(() => {
+      result.current.addPulledCardToOwned(breed);
+    });
+    act(() => {
+      result.current.addPulledCardToOwned(breed);
+    });
+    const before = result.current.save.ownedCards.find(
+      (c) => c.breedId === breed.breedId
+    )!.basePower;
+
+    let pullResult;
+    act(() => {
+      pullResult = result.current.addPulledCardToOwned(breed);
+    });
+
+    expect(pullResult).toMatchObject({ fused: true, fusionLevel: 1 });
+    const afterPowers = result.current.save.ownedCards
+      .filter((c) => c.breedId === breed.breedId)
+      .map((c) => c.basePower);
+    expect(afterPowers.every((power) => power === before + 1)).toBe(true);
+  });
 });

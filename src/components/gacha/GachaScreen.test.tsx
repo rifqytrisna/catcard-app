@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GachaScreen } from './GachaScreen';
 import { MOCK_BREEDS } from '../../data/mockBreeds';
+import type { CatCard } from '../../types/game';
 import type { PullResult } from '../../gacha/deckDuplicates';
 
 function makeResult(overrides: Partial<PullResult> = {}): PullResult {
@@ -32,7 +33,7 @@ describe('GachaScreen', () => {
   });
 
   it('pulls a card and deducts coins when the player has enough', async () => {
-    const onPulled = vi.fn(() => makeResult());
+    const onPulled = vi.fn((_card: CatCard) => makeResult());
     const onSpendCoins = vi.fn();
     render(
       <GachaScreen

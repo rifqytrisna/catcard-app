@@ -174,6 +174,25 @@ describe('useGameEngine side effects', () => {
     }
   });
 
+  it('plays the sfx matching the specific special card id, not just its type', () => {
+    const { result } = renderHook(() => useGameEngine());
+    const { squad, deck } = buildValidTestDeck();
+    act(() => result.current.dispatch({ type: 'CONFIRM_SQUAD', squad, deck }));
+
+    if (result.current.state.phase === 'ROUND_PLAYER_TURN') {
+      const healCard = SPECIAL_CARDS.find((c) => c.id === 'special-susu-hangat')!;
+      act(() =>
+        result.current.dispatch({
+          type: 'PLAY_CARD',
+          side: 'player',
+          card: healCard,
+          targetCardId: 'nonexistent',
+        })
+      );
+      expect(audioManager.play).toHaveBeenCalledWith('special-susu-hangat');
+    }
+  });
+
   it('triggers shaking when an attack special card is played', () => {
     const { result } = renderHook(() => useGameEngine());
     const { squad, deck } = buildValidTestDeck();

@@ -10,7 +10,7 @@ power-accumulation combat.
 ## ✅ Status
 
 **Playable.** The full game loop — squad/deck building, gacha, and the 3-stage battle
-run — is implemented and covered by 224 passing tests. Runs as an installable,
+run — is implemented and covered by 242 passing tests. Runs as an installable,
 offline-capable PWA.
 
 ---
@@ -45,8 +45,11 @@ offline-capable PWA.
 - **🎰 Gacha & progression.** Winning stages earns 🏆 coins, which buy booster packs
   (50 coins each) to pull new breeds into your collection. Your collection, coins, and
   deck persist in the browser via LocalStorage.
-- **🔊 Juice.** Sound effects (meow / scratch / chime / pass) via the Web Audio API and
-  a screen-shake on power loss.
+- **🔊 Juice.** Every special card has its own sound effect (21 SFX total — see the
+  "Sound Effects" section below), plus a generic meow for cat cards and a woosh for
+  passing, all via the Web Audio API. A screen-shake plays on power loss. Sound
+  preloads on confirming your squad (the first user gesture, satisfying browser
+  autoplay policy) and can be muted via the speaker icon in the battle status bar.
 
 ---
 
@@ -57,7 +60,7 @@ offline-capable PWA.
 - TanStack Query (Cat API fetching / caching)
 - `vite-plugin-pwa` (installable, offline app shell, cached breed images)
 - Web Audio API (sound effects)
-- Vitest + Testing Library (224 tests)
+- Vitest + Testing Library (242 tests)
 - Pure `useReducer`-based game engine, decoupled from React and fully unit-tested
 
 ---
@@ -85,6 +88,26 @@ API is unreachable, the app falls back to a bundled offline breed fixture.
 | `pnpm test:watch` | Run tests in watch mode             |
 | `pnpm lint`       | Lint with ESLint                    |
 | `pnpm format`     | Format with Prettier                |
+
+---
+
+## 🔊 Sound Effects
+
+All 21 SFX (`public/sfx/`) are sourced from [Mixkit](https://mixkit.co/free-sound-effects/),
+free for personal and commercial use under Mixkit's Sound Effects license, with no
+attribution required. Sourcing is a manual, thematic match, not an automated pipeline:
+
+1. Browse Mixkit's category pages (e.g. `mixkit.co/free-sound-effects/cat/`) for a
+   sound that fits a card's name/effect — e.g. "Desisan Marah" (Angry Hiss) → a cat
+   pain/annoyance vocalization; "Cakar Beku" (Frozen Claw) → an icicle sound.
+2. Each sound's preview file lives at
+   `https://assets.mixkit.co/active_storage/sfx/<ID>/<ID>-preview.mp3`.
+3. Save it into `public/sfx/` under the matching card id (e.g.
+   `special-cakar-beku.mp3`), and map it in `SFX_FILES` in `src/audio/audioManager.ts`.
+
+The two non-special cues (`meow.mp3` for cat cards, `pass.mp3` for passing) follow the
+same sourcing process. To swap any sound, replace the file in `public/sfx/` (keep the
+filename, since `SFX_FILES` paths are fixed) or repeat the steps above for a new card.
 
 ---
 

@@ -33,15 +33,27 @@ describe('CatCardFace', () => {
   });
 
   it.each([
-    ['common', 'border-slate-500'],
-    ['uncommon', 'border-sky-400'],
-    ['epic', 'border-fuchsia-400'],
-    ['legendary', 'border-amber-400'],
-  ] as const)('applies the %s rarity border color', (rarity, expectedClass) => {
+    ['common', 'text-slate-400'],
+    ['uncommon', 'text-sky-400'],
+    ['epic', 'text-fuchsia-400'],
+    ['legendary', 'text-amber-400'],
+  ] as const)('renders the %s rarity badge', (rarity, expectedClass) => {
+    render(<CatCardFace card={makeCard({ rarity })} power={5} variant="full" />);
+    const badge = screen.getByTitle(rarity);
+    expect(badge).toHaveClass(expectedClass);
+    expect(badge).toHaveTextContent('♦');
+  });
+
+  it('renders no emerald border when not selected', () => {
+    const { container } = render(<CatCardFace card={makeCard()} power={5} variant="full" />);
+    expect(container.firstChild).not.toHaveClass('border-emerald-400');
+  });
+
+  it('renders an emerald border when selected', () => {
     const { container } = render(
-      <CatCardFace card={makeCard({ rarity })} power={5} variant="full" />
+      <CatCardFace card={makeCard()} power={5} variant="full" selected />
     );
-    expect(container.firstChild).toHaveClass(expectedClass);
+    expect(container.firstChild).toHaveClass('border-emerald-400');
   });
 
   it('renders a full variant wider than a compact variant', () => {

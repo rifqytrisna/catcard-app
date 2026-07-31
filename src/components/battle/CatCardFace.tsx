@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { CatCard, Rarity, Row } from '../../types/game';
 
-const RARITY_STYLES: Record<Rarity, { border: string; glow: string }> = {
-  common: { border: 'border-slate-500', glow: 'shadow-slate-500/30' },
-  uncommon: { border: 'border-sky-400', glow: 'shadow-sky-400/40' },
-  epic: { border: 'border-fuchsia-400', glow: 'shadow-fuchsia-400/40' },
-  legendary: { border: 'border-amber-400', glow: 'shadow-amber-400/50' },
+const RARITY_STYLES: Record<Rarity, { text: string; glow: string }> = {
+  common: { text: 'text-slate-400', glow: 'shadow-slate-500/30' },
+  uncommon: { text: 'text-sky-400', glow: 'shadow-sky-400/40' },
+  epic: { text: 'text-fuchsia-400', glow: 'shadow-fuchsia-400/40' },
+  legendary: { text: 'text-amber-400', glow: 'shadow-amber-400/50' },
 };
 
 const ROW_ICON: Record<Row, string> = {
@@ -17,9 +17,10 @@ interface CatCardFaceProps {
   card: CatCard;
   power: number;
   variant: 'full' | 'compact';
+  selected?: boolean;
 }
 
-export function CatCardFace({ card, power, variant }: CatCardFaceProps) {
+export function CatCardFace({ card, power, variant, selected = false }: CatCardFaceProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const styles = RARITY_STYLES[card.rarity];
   const isFull = variant === 'full';
@@ -27,9 +28,9 @@ export function CatCardFace({ card, power, variant }: CatCardFaceProps) {
 
   return (
     <div
-      className={`relative aspect-[2/3] overflow-hidden rounded-lg border-2 bg-slate-900 shadow-lg ${
-        styles.border
-      } ${styles.glow} ${isFull ? 'w-40' : 'w-24'}`}
+      className={`relative aspect-[2/3] overflow-hidden rounded-lg bg-slate-900 shadow-lg ${
+        styles.glow
+      } ${selected ? 'border-2 border-emerald-400' : ''} ${isFull ? 'w-40' : 'w-24'}`}
     >
       {showImage ? (
         <img
@@ -89,6 +90,14 @@ export function CatCardFace({ card, power, variant }: CatCardFaceProps) {
           </span>
         ) : null}
       </div>
+      <span
+        title={card.rarity}
+        className={`absolute right-0 top-0 flex items-center justify-center rounded-full border border-white/40 bg-slate-900/90 font-bold ${
+          styles.text
+        } ${isFull ? 'm-1.5 h-6 w-6 text-sm' : 'm-1 h-4 w-4 text-[8px]'}`}
+      >
+        ♦
+      </span>
       <div
         className={`absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-gradient-to-t from-slate-900/95 via-slate-900/70 to-transparent text-center ${
           isFull ? 'p-2 pt-6' : 'p-1 pt-4'

@@ -36,10 +36,10 @@ describe('ENEMY_STAGES', () => {
 
   it('gives each stage the correct initial hand size and total deck size', () => {
     expect(ENEMY_STAGES[0].initialHandSize).toBe(8);
-    expect(ENEMY_STAGES[0].deck).toHaveLength(12);
+    expect(ENEMY_STAGES[0].deck).toHaveLength(22);
     expect(ENEMY_STAGES[1].initialHandSize).toBe(10);
-    expect(ENEMY_STAGES[1].deck).toHaveLength(14);
+    expect(ENEMY_STAGES[1].deck).toHaveLength(26);
     expect(ENEMY_STAGES[2].initialHandSize).toBe(12);
-    expect(ENEMY_STAGES[2].deck).toHaveLength(16);
+    expect(ENEMY_STAGES[2].deck).toHaveLength(30);
   });
 });

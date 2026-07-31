@@ -526,7 +526,7 @@ describe('enemy deck reserve and replenishment', () => {
   it("draws stage 1's initial hand size into enemyHand and keeps the rest as enemyDeck", () => {
     const state = confirmedState();
     expect(state.enemyHand).toHaveLength(8);
-    expect(state.enemyDeck).toHaveLength(4);
+    expect(state.enemyDeck).toHaveLength(14);
   });
 
   it('grows enemyHand by ENEMY_ROUND_REPLENISH_SIZE from enemyDeck on ACKNOWLEDGE_ROUND', () => {
@@ -554,6 +554,6 @@ describe('enemy deck reserve and replenishment', () => {
     const state: GameState = { ...confirmedState(), currentStageIndex: 0 };
     const next = gameReducer(state, { type: 'ACKNOWLEDGE_STAGE' });
     expect(next.enemyHand).toHaveLength(10);
-    expect(next.enemyDeck).toHaveLength(4);
+    expect(next.enemyDeck).toHaveLength(16);
   });
 });

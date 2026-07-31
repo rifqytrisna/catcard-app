@@ -6,6 +6,7 @@ export interface PlayerSave {
   ownedSpecialCards: SpecialCard[];
   squad: string[];
   deckCardIds: string[];
+  fusionLevels: Record<string, number>;
 }
 
 const STORAGE_KEY = 'catcard-save-v1';
@@ -20,10 +21,13 @@ export function createFreshSave(
     ownedSpecialCards: starterSpecials,
     squad: [],
     deckCardIds: [],
+    fusionLevels: {},
   };
 }
 
-function isPlayerSaveShape(value: unknown): value is PlayerSave {
+function isPlayerSaveShape(
+  value: unknown
+): value is Omit<PlayerSave, 'fusionLevels'> & { fusionLevels?: unknown } {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Record<string, unknown>;
   return (
@@ -35,6 +39,10 @@ function isPlayerSaveShape(value: unknown): value is PlayerSave {
   );
 }
 
+function normalizeFusionLevels(value: unknown): Record<string, number> {
+  return typeof value === 'object' && value !== null ? (value as Record<string, number>) : {};
+}
+
 export function loadSave(starterCards: CatCard[], starterSpecials: SpecialCard[]): PlayerSave {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return createFreshSave(starterCards, starterSpecials);
@@ -43,7 +51,7 @@ export function loadSave(starterCards: CatCard[], starterSpecials: SpecialCard[]
     if (!isPlayerSaveShape(parsed)) {
       throw new Error('Malformed save shape');
     }
-    return parsed;
+    return { ...parsed, fusionLevels: normalizeFusionLevels(parsed.fusionLevels) };
   } catch {
     return createFreshSave(starterCards, starterSpecials);
   }

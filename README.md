@@ -5,6 +5,8 @@ Collect real cat breeds from [The Cat API](https://thecatapi.com/) as unit cards
 a squad and deck, and fight a 3-stage dungeon run using Gwent-style
 power-accumulation combat.
 
+**🔗 Play it live: [catcard-app.vercel.app](https://catcard-app.vercel.app/)**
+
 ---
 
 ## ✅ Status

@@ -20,6 +20,7 @@ const lariTidur = SPECIAL_CARDS.find((c) => c.id === 'special-lari-tidur')!;
 const beriVitamin = SPECIAL_CARDS.find((c) => c.id === 'special-beri-vitamin')!;
 const mengeongKeras = SPECIAL_CARDS.find((c) => c.id === 'special-mengeong-keras')!;
 const cakarGanda = SPECIAL_CARDS.find((c) => c.id === 'special-cakar-ganda')!;
+const gigitanKilat = SPECIAL_CARDS.find((c) => c.id === 'special-gigitan-kilat')!;
 const perisaiKokoh = SPECIAL_CARDS.find((c) => c.id === 'special-perisai-kokoh')!;
 const susuHangat = SPECIAL_CARDS.find((c) => c.id === 'special-susu-hangat')!;
 const amukanLiar = SPECIAL_CARDS.find((c) => c.id === 'special-amukan-liar')!;
@@ -32,6 +33,7 @@ const semangatTim = SPECIAL_CARDS.find((c) => c.id === 'special-semangat-tim')!;
 const wabahPenyakit = SPECIAL_CARDS.find((c) => c.id === 'special-wabah-penyakit')!;
 const mandiBersih = SPECIAL_CARDS.find((c) => c.id === 'special-mandi-bersih')!;
 const vitaminSuper = SPECIAL_CARDS.find((c) => c.id === 'special-vitamin-super')!;
+const curiSemangat = SPECIAL_CARDS.find((c) => c.id === 'special-curi-semangat')!;
 
 export const ENEMY_STAGES: EnemyStage[] = [
   {
@@ -40,10 +42,18 @@ export const ENEMY_STAGES: EnemyStage[] = [
     initialHandSize: 8,
     deck: [
       ragdoll,
+      ragdoll,
+      ragdoll,
+      britishShorthair,
       britishShorthair,
       scottishFold,
+      scottishFold,
+      persian,
       persian,
       siamese,
+      siamese,
+      abyssinian,
+      abyssinian,
       abyssinian,
       cakarMaut,
       mengeongKeras,
@@ -51,6 +61,8 @@ export const ENEMY_STAGES: EnemyStage[] = [
       susuHangat,
       copotPerisai,
       curiKartu,
+      gigitanKilat,
+      curiSemangat,
     ],
     mechanic: {
       id: 'lowest-power-drain',
@@ -63,10 +75,22 @@ export const ENEMY_STAGES: EnemyStage[] = [
     initialHandSize: 10,
     deck: [
       sphynx,
+      sphynx,
+      sphynx,
+      abyssinian,
+      abyssinian,
       abyssinian,
       siamese,
+      siamese,
+      siamese,
+      maineCoon,
+      maineCoon,
       maineCoon,
       persian,
+      persian,
+      persian,
+      scottishFold,
+      scottishFold,
       scottishFold,
       cakarMaut,
       mengeongKeras,
@@ -88,11 +112,25 @@ export const ENEMY_STAGES: EnemyStage[] = [
     initialHandSize: 12,
     deck: [
       bengal,
-      savannah,
-      maineCoon,
+      bengal,
+      bengal,
+      bengal,
+      bengal,
       bengal,
       savannah,
+      savannah,
+      savannah,
+      savannah,
+      savannah,
+      savannah,
+      maineCoon,
+      maineCoon,
+      maineCoon,
       ragdoll,
+      ragdoll,
+      ragdoll,
+      britishShorthair,
+      britishShorthair,
       britishShorthair,
       cakarMaut,
       mengeongKeras,

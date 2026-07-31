@@ -75,3 +75,21 @@ describe('CardView variant delegation', () => {
     expect(container.querySelector('.w-24')).toBeNull();
   });
 });
+
+describe('CardView selection state', () => {
+  it('gives a highlighted cat card a selected border instead of a ring', () => {
+    const { container } = render(<CardView card={MOCK_BREEDS[0]} highlighted />);
+    expect(screen.getByRole('button')).not.toHaveClass('ring-2');
+    expect(container.querySelector('.border-emerald-400')).not.toBeNull();
+  });
+
+  it('does not add a selected border to a cat card when not highlighted', () => {
+    const { container } = render(<CardView card={MOCK_BREEDS[0]} />);
+    expect(container.querySelector('.border-emerald-400')).toBeNull();
+  });
+
+  it('keeps the ring for a highlighted special card', () => {
+    render(<CardView card={SPECIAL} highlighted />);
+    expect(screen.getByRole('button')).toHaveClass('ring-2', 'ring-emerald-400');
+  });
+});

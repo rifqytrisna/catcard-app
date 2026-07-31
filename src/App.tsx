@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useGameEngine } from './hooks/useGameEngine';
 import { useCatBreeds } from './hooks/useCatBreeds';
 import { usePlayerSave } from './hooks/usePlayerSave';
+import { useMuted } from './hooks/useMuted';
+import { audioManager } from './audio/audioManager';
 import { DeckBuilder } from './components/squad/DeckBuilder';
 import { GachaScreen } from './components/gacha/GachaScreen';
 import { Board } from './components/battle/Board';
@@ -54,6 +56,7 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
     SPECIAL_CARDS
   );
   const { state, dispatch, shaking } = useGameEngine();
+  const { muted, toggleMuted } = useMuted();
   const [pendingSpecial, setPendingSpecial] = useState<SpecialCard | null>(null);
 
   if (state.phase === 'SQUAD_SELECT') {
@@ -63,7 +66,13 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
           availableCards={save.ownedCards}
           availableSpecials={save.ownedSpecialCards}
           initialSelectedIds={save.deckCardIds}
-          onConfirm={(squad, deck) => {
+          onConfirm={async (squad, deck) => {
+            // Confirming the squad is the guaranteed first user gesture each
+            // game, satisfying browsers' autoplay-policy requirement for
+            // starting an AudioContext. Awaited so battle never starts before
+            // sfx buffers are ready — otherwise the first sounds a player
+            // triggers (e.g. an immediate Pass) silently no-op.
+            await audioManager.preload().catch(() => {});
             setSquad(squad.map((c) => c.id));
             setDeck(deck.map((c) => c.id));
             dispatch({ type: 'CONFIRM_SQUAD', squad, deck, startingCoins: save.coins });
@@ -150,6 +159,8 @@ function GameApp({ catPool }: { catPool: CatCard[] }) {
         roundsWonPlayer={state.roundsWonPlayer}
         roundsWonEnemy={state.roundsWonEnemy}
         coins={save.coins}
+        muted={muted}
+        onToggleMute={toggleMuted}
       />
       {pendingSpecial && (
         <TargetingBanner

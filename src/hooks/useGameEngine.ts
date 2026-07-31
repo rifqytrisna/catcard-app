@@ -3,7 +3,7 @@ import { gameReducer, initialGameState, type GameAction } from '../engine/gameRe
 import { decideEnemyAction } from '../engine/enemyAI';
 import { totalRowPower, type PlacedCard } from '../engine/power';
 import { isCatCard } from '../types/game';
-import { audioManager } from '../audio/audioManager';
+import { audioManager, type SfxName } from '../audio/audioManager';
 import { useScreenShake } from './useScreenShake';
 
 const AI_DELAY_MS = 700;
@@ -17,10 +17,10 @@ function playSfxForAction(action: GameAction): void {
   if (action.type !== 'PLAY_CARD') return;
   if (isCatCard(action.card)) {
     audioManager.play('meow');
-  } else if (action.card.type === 'attack') {
-    audioManager.play('scratch');
-  } else if (action.card.type === 'heal') {
-    audioManager.play('chime');
+  } else {
+    // Every SpecialCard in SPECIAL_CARDS has a matching entry in SFX_FILES
+    // (see audioManager.ts), so this id is always a valid SfxName.
+    audioManager.play(action.card.id as SfxName);
   }
 }
 

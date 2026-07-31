@@ -24,9 +24,9 @@ describe('AudioManager', () => {
     manager = new AudioManager(() => fakeContext as unknown as AudioContext);
   });
 
-  it('preloads all 4 sfx buffers', async () => {
+  it('preloads all 21 sfx buffers', async () => {
     await manager.preload(fakeFetch() as unknown as typeof fetch);
-    expect(fakeContext.decodeAudioData).toHaveBeenCalledTimes(4);
+    expect(fakeContext.decodeAudioData).toHaveBeenCalledTimes(21);
   });
 
   it('plays a loaded sound by creating and starting a buffer source', async () => {
